@@ -70,7 +70,10 @@ def parse_args():
         "--device",
         choices=("auto", "cpu", "cuda", "xpu"),
         default="auto",
-        help="Compute device; auto prefers Intel XPU, then CUDA, then CPU.",
+        help=(
+            "Compute device; auto requires an accelerator and prefers all "
+            "visible Intel XPU GPUs, then all CUDA GPUs."
+        ),
     )
     parser.add_argument("--epochs", type=int, default=25)
     parser.add_argument("--batch-size", type=int, default=32)
@@ -142,35 +145,45 @@ def import_torch():
         from torch import nn
     except ImportError as exc:
         raise SystemExit(
-            "PyTorch is required. Install a PyTorch build compatible with "
-            "your CPU/GPU, then rerun this script."
+            "PyTorch is not installed in this Python environment. For this "
+            "machine's Intel GPUs, use the XPU environment, for example:\n"
+            "  /home/field/.venvs/rf-xpu/bin/python "
+            "train_rf_denoiser.py --device xpu"
         ) from exc
     return torch, nn
 
 
-def choose_device(torch, requested):
+def choose_devices(torch, requested):
     if requested == "cpu":
-        return torch.device("cpu")
-    if requested == "xpu":
-        if not hasattr(torch, "xpu") or not torch.xpu.is_available():
+        return [torch.device("cpu")]
+
+    xpu_available = hasattr(torch, "xpu") and torch.xpu.is_available()
+    cuda_available = torch.cuda.is_available()
+    if requested == "xpu" or (requested == "auto" and xpu_available):
+        if not xpu_available:
             raise SystemExit(
-                "XPU requested, but this PyTorch installation cannot access "
-                "an Intel GPU. Install a compatible Intel PyTorch/XPU build."
+                "XPU requested, but this Python environment cannot access "
+                "an Intel GPU. Use the XPU-enabled PyTorch environment."
             )
-        return torch.device("xpu:0")
-    if requested == "cuda":
-        if not torch.cuda.is_available():
+        return [
+            torch.device(f"xpu:{index}")
+            for index in range(torch.xpu.device_count())
+        ]
+    if requested == "cuda" or (requested == "auto" and cuda_available):
+        if not cuda_available:
             raise SystemExit(
-                "CUDA requested, but this PyTorch installation cannot access "
+                "CUDA requested, but this Python environment cannot access "
                 "a CUDA GPU."
             )
-        return torch.device("cuda:0")
-
-    if hasattr(torch, "xpu") and torch.xpu.is_available():
-        return torch.device("xpu:0")
-    if torch.cuda.is_available():
-        return torch.device("cuda:0")
-    return torch.device("cpu")
+        return [
+            torch.device(f"cuda:{index}")
+            for index in range(torch.cuda.device_count())
+        ]
+    raise SystemExit(
+        "No supported GPU is available to PyTorch. Training will not silently "
+        "fall back to CPU; install a GPU-enabled PyTorch build or explicitly "
+        "pass --device cpu."
+    )
 
 
 def build_model(torch, nn, config=MODEL_CONFIG):
@@ -248,7 +261,12 @@ def load_original_windows(
     for shard_path in shard_paths:
         try:
             with np.load(shard_path, allow_pickle=False) as shard:
-                required = {"iq", "is_original", "capture", "split"}
+                if "iq" not in shard.files:
+                    raise ValueError(
+                        "missing IQ array; rebuild prepared shards without "
+                        "--omit-iq"
+                    )
+                required = {"is_original", "capture", "split"}
                 missing = required - set(shard.files)
                 if missing:
                     raise ValueError(f"missing arrays: {sorted(missing)}")
@@ -365,6 +383,60 @@ def evaluate_model(
     }
 
 
+def optimizer_step_multi_device(
+    torch,
+    nn,
+    models,
+    optimizers,
+    noisy_np,
+    clean_np,
+):
+    partitions = np.array_split(
+        np.arange(len(clean_np)),
+        len(models),
+    )
+    active = [
+        (model, optimizer, indices)
+        for model, optimizer, indices in zip(models, optimizers, partitions)
+        if indices.size
+    ]
+    weighted_loss = 0.0
+    for model, optimizer, indices in active:
+        optimizer.zero_grad(set_to_none=True)
+        noisy = torch.from_numpy(
+            np.ascontiguousarray(noisy_np[indices])
+        ).to(next(model.parameters()).device)
+        clean = torch.from_numpy(
+            np.ascontiguousarray(clean_np[indices])
+        ).to(next(model.parameters()).device)
+        enhanced = model(noisy)
+        loss = nn.functional.mse_loss(enhanced, clean)
+        loss.backward()
+        weighted_loss += float(loss.detach().item()) * len(indices)
+
+    primary_model = active[0][0]
+    primary_parameters = list(primary_model.parameters())
+    gradients = []
+    total_examples = len(clean_np)
+    for parameter_index, primary_parameter in enumerate(primary_parameters):
+        combined = torch.zeros_like(primary_parameter)
+        for model, _, indices in active:
+            parameter = list(model.parameters())[parameter_index]
+            weight = len(indices) / total_examples
+            combined.add_(parameter.grad.to(primary_parameter.device), alpha=weight)
+        gradients.append(combined)
+
+    for model, optimizer, _ in active:
+        parameters = list(model.parameters())
+        optimizer.zero_grad(set_to_none=True)
+        for parameter, gradient in zip(parameters, gradients):
+            parameter.grad = gradient.to(parameter.device)
+        torch.nn.utils.clip_grad_norm_(parameters, max_norm=1.0)
+        optimizer.step()
+
+    return weighted_loss / total_examples, primary_model
+
+
 def save_training_results(
     output,
     model,
@@ -401,7 +473,7 @@ def save_training_results(
         writer.writerows(history)
 
 
-def train(args, torch, nn, device):
+def train(args, torch, nn, devices):
     root = args.dataset.expanduser().resolve()
     output = args.output.expanduser().resolve()
     if not root.is_dir():
@@ -437,10 +509,15 @@ def train(args, torch, nn, device):
             manifest = json.load(handle)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise SystemExit(f"Cannot read prepared dataset manifest: {exc}") from exc
-    if "iq" not in manifest.get("iq_representation", "").lower():
+    iq_description = manifest.get("iq_representation", "")
+    if not isinstance(iq_description, str):
         raise SystemExit(
-            "Prepared manifest does not describe IQ channels; this denoiser "
-            "requires shards created without --omit-iq."
+            "Prepared manifest has no valid IQ representation description."
+        )
+    if "omitted" in iq_description.lower():
+        raise SystemExit(
+            "Prepared manifest says IQ channels were omitted; regenerate the "
+            "prepared dataset without --omit-iq."
         )
     sample_rate = int(manifest["sample_rate"])
 
@@ -480,14 +557,26 @@ def train(args, torch, nn, device):
             f"Capture leakage across prepared splits detected: {sorted(leakage)[:5]}"
         )
 
-    if device.type == "cpu":
+    if devices[0].type == "cpu":
         torch.set_num_threads(max(1, os.cpu_count() or 1))
-    model = build_model(torch, nn).to(device)
-    optimizer = torch.optim.AdamW(
-        model.parameters(),
-        lr=args.learning_rate,
-        weight_decay=1e-5,
-    )
+    torch.manual_seed(args.seed)
+    models = [build_model(torch, nn).to(devices[0])]
+    initial_state = {
+        key: value.detach().cpu().clone()
+        for key, value in models[0].state_dict().items()
+    }
+    for device in devices[1:]:
+        replica = build_model(torch, nn)
+        replica.load_state_dict(initial_state)
+        models.append(replica.to(device))
+    optimizers = [
+        torch.optim.AdamW(
+            model.parameters(),
+            lr=args.learning_rate,
+            weight_decay=1e-5,
+        )
+        for model in models
+    ]
     rng = np.random.default_rng(args.seed)
     history = []
     best_validation_snr = -math.inf
@@ -495,13 +584,15 @@ def train(args, torch, nn, device):
     started = time.monotonic()
 
     print(
-        f"Training {len(train_windows)} clean windows on {device}; "
+        f"Training {len(train_windows)} clean windows across "
+        f"{len(devices)} device(s): {', '.join(map(str, devices))}; "
         f"epochs={args.epochs}, batch={args.batch_size}, "
         f"crop={args.crop_samples} samples.",
         flush=True,
     )
     for epoch in range(1, args.epochs + 1):
-        model.train()
+        for model in models:
+            model.train()
         permutation = rng.permutation(len(train_windows))
         loss_sum = 0.0
         examples_seen = 0
@@ -518,26 +609,26 @@ def train(args, torch, nn, device):
                 args.noise_snr_db,
                 rng,
             )
-            clean = torch.from_numpy(clean_np).to(device)
-            noisy = torch.from_numpy(noisy_np).to(device)
-            optimizer.zero_grad(set_to_none=True)
-            enhanced = model(noisy)
-            loss = nn.functional.mse_loss(enhanced, clean)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
-            optimizer.step()
-            loss_sum += float(loss.detach().item()) * len(indices)
+            batch_loss, _ = optimizer_step_multi_device(
+                torch,
+                nn,
+                models,
+                optimizers,
+                noisy_np,
+                clean_np,
+            )
+            loss_sum += batch_loss * len(indices)
             examples_seen += len(indices)
 
         validation = evaluate_model(
             torch,
-            model,
+            models[0],
             validation_windows,
             args.crop_samples,
             args.batch_size,
             args.noise_snr_db,
             args.seed + 10_000,
-            device,
+            devices[0],
         )
         row = {
             "epoch": epoch,
@@ -558,29 +649,35 @@ def train(args, torch, nn, device):
             best_validation_snr = validation["enhanced_snr_db"]
             best_state = {
                 key: value.detach().cpu().clone()
-                for key, value in model.state_dict().items()
+                for key, value in models[0].state_dict().items()
             }
 
     if best_state is None:
         raise RuntimeError("Training did not produce a best validation checkpoint.")
-    model.load_state_dict(best_state)
-    model.to(device)
+    models[0].load_state_dict(best_state)
+    models[0].to(devices[0])
     test_metrics = evaluate_model(
         torch,
-        model,
+        models[0],
         test_windows,
         args.crop_samples,
         args.batch_size,
         args.noise_snr_db,
         args.seed + 20_000,
-        device,
+        devices[0],
     )
     report = {
         "task": "supervised complex-IQ denoising with synthetic additive noise",
         "dataset": str(root),
         "sample_rate_hz": sample_rate,
         "model": MODEL_CONFIG,
-        "device": str(device),
+        "devices": [str(device) for device in devices],
+        "device_count": len(devices),
+        "parallel_strategy": (
+            "synchronous gradient averaging across per-device model replicas"
+            if len(devices) > 1
+            else "single-device training"
+        ),
         "available_cuda_devices": (
             torch.cuda.device_count() if torch.cuda.is_available() else 0
         ),
@@ -614,7 +711,7 @@ def train(args, torch, nn, device):
     }
     save_training_results(
         output,
-        model,
+        models[0],
         torch,
         MODEL_CONFIG,
         report,
@@ -752,12 +849,20 @@ def main():
             "require --denoise-input."
         )
     torch, nn = import_torch()
-    device = choose_device(torch, args.device)
-    print(f"Using compute device: {device}", flush=True)
+    devices = choose_devices(torch, args.device)
+    active_devices = devices[:1] if args.denoise_input is not None else devices
+    print(
+        f"Using {len(active_devices)} compute device(s): "
+        + ", ".join(
+            f"{device} ({torch.xpu.get_device_name(device.index) if device.type == 'xpu' else torch.cuda.get_device_name(device.index) if device.type == 'cuda' else 'CPU'})"
+            for device in active_devices
+        ),
+        flush=True,
+    )
     if args.denoise_input is not None:
-        denoise_raw_file(args, torch, nn, device)
+        denoise_raw_file(args, torch, nn, devices[0])
     else:
-        train(args, torch, nn, device)
+        train(args, torch, nn, devices)
 
 
 if __name__ == "__main__":

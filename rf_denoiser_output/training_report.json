@@ -1,0 +1,53 @@
+{
+  "task": "supervised complex-IQ denoising with synthetic additive noise",
+  "dataset": "/home/field/Documents/RF_DATASET_PREP",
+  "sample_rate_hz": 2000000,
+  "model": {
+    "input_channels": 2,
+    "hidden_channels": 48,
+    "dilations": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "kernel_size": 5,
+    "stem_kernel_size": 9,
+    "architecture": "dilated residual 1D convolutional IQ denoiser",
+    "output": "input minus estimated complex additive noise"
+  },
+  "devices": [
+    "xpu:0",
+    "xpu:1"
+  ],
+  "device_count": 2,
+  "parallel_strategy": "synchronous gradient averaging across per-device model replicas",
+  "available_cuda_devices": 0,
+  "available_xpu_devices": 2,
+  "training_examples": 968,
+  "validation_examples": 144,
+  "test_examples": 288,
+  "train_capture_count": 121,
+  "validation_capture_count": 18,
+  "test_capture_count": 36,
+  "crop_samples": 4096,
+  "noise_snr_db": [
+    5.0,
+    30.0
+  ],
+  "normalization": "IQ signed-int8 values scaled by 1/128; no per-window gain normalization, preserving physical relative amplitude.",
+  "target_caveat": "The original captures are treated as clean references, but they may contain real-world receiver noise. The reported SNR gains measure synthetic AWGN removal, not verified field-noise suppression or signal fidelity under known ground truth.",
+  "selection_metric": "best validation enhanced SNR",
+  "best_validation_enhanced_snr_db": 12.07415536161674,
+  "test_metrics": {
+    "windows": 288,
+    "input_snr_db": 13.491617838245402,
+    "enhanced_snr_db": 13.571876132849535,
+    "snr_improvement_db": 0.0802582946041337,
+    "input_mse": 9.395793591061697e-07,
+    "enhanced_mse": 9.223752436405953e-07
+  },
+  "elapsed_seconds": 58.61652031500034,
+  "checkpoint": "/home/field/Documents/project analysis/rf_denoiser_output/best_model.pt"
+}
