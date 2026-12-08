@@ -1,0 +1,2099 @@
+{
+  "dataset": "/home/field/Documents/RF_DATASET_PREP",
+  "manifest": {
+    "format_version": 1,
+    "input_dataset": "/home/field/Documents/RF_DATASET",
+    "preparation_script": "prepare_rf_data.py",
+    "sample_format": "signed_int8_interleaved_iq",
+    "sample_rate": 2000000,
+    "window_samples": 100000,
+    "window_seconds": 0.05,
+    "iq_representation": "two float16 channels (real, imaginary), signed int8 values scaled by 1/128",
+    "spectrogram": {
+      "type": "two-sided complex-IQ STFT log-power",
+      "fft_size": 512,
+      "hop_size": 128,
+      "frequency_bins": 512,
+      "time_frames": 778,
+      "window": "Hann",
+      "power_reference": "|STFT|^2 / (window_energy * fft_size)",
+      "units_before_normalization": "dB",
+      "normalization": "per-sample",
+      "per_sample_statistics_retained": [
+        "spectrogram_mean_db",
+        "spectrogram_std_db"
+      ]
+    },
+    "labels": {
+      "target": "source_id",
+      "note": "Source combines device and metadata center frequency. They are confounded in this dataset; these labels do not represent modulation or anomaly ground truth.",
+      "source_map": [
+        {
+          "source_id": 0,
+          "device": "HackRF_1",
+          "center_frequency_hz": 14200000,
+          "capture_count": 88,
+          "train_capture_count": 61,
+          "validation_capture_count": 9,
+          "test_capture_count": 18
+        },
+        {
+          "source_id": 1,
+          "device": "HackRF_2",
+          "center_frequency_hz": 146685000,
+          "capture_count": 87,
+          "train_capture_count": 60,
+          "validation_capture_count": 9,
+          "test_capture_count": 18
+        }
+      ]
+    },
+    "split_policy": "Capture-level chronological split per source: earliest captures train, next validation fraction validation, latest test fraction test. Augmentation is applied to training captures only.",
+    "normalization_note": "Per-sample mode standardizes each log-power spectrogram to zero mean/unit standard deviation, clipped to [-8, 8]. The pre-normalization dB mean/std and IQ RMS are saved per example so level information is not silently discarded. No validation or test data is used to fit normalization.",
+    "augmentation": {
+      "additional_variants_per_training_window": 2,
+      "complex_awgn_snr_db": [
+        20.0,
+        40.0
+      ],
+      "max_frequency_offset_fraction_of_sample_rate": 0.02,
+      "random_phase_offset_radians": "uniform [-pi, pi]",
+      "max_circular_time_shift_fraction": 0.02,
+      "max_secondary_path_amplitude": 0.25,
+      "max_secondary_path_delay_fraction": 0.01,
+      "application": "training examples only",
+      "seed": 20261208
+    },
+    "selection": {
+      "windows_per_capture": 8,
+      "window_selection": "uniform random start within equal capture-time bins",
+      "max_captures": null
+    },
+    "counts": {
+      "captures_discovered": 175,
+      "captures_selected": 175,
+      "captures_processed": 175,
+      "examples_by_split": {
+        "train": 2904,
+        "validation": 144,
+        "test": 288
+      },
+      "shards_by_split": {
+        "train": 91,
+        "validation": 5,
+        "test": 9
+      }
+    },
+    "shards": [
+      {
+        "split": "train",
+        "file": "train/shard_00000.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00001.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00002.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00003.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00004.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00005.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00006.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00007.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00008.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00009.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00010.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00011.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00012.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00013.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00014.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00015.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00016.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00017.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00018.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00019.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00020.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00021.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00022.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00023.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00024.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00025.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00026.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00027.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00028.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00029.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00030.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00031.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00032.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00033.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00034.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00035.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00036.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00037.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00038.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00039.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00040.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00041.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00042.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00043.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00044.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00045.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00046.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00047.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00048.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00049.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00050.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00051.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00052.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00053.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00054.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00055.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00056.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00057.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00058.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00059.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00060.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00061.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00062.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00063.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00064.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00065.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00066.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00067.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00068.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00069.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00070.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00071.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00072.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00073.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00074.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00075.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00076.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00077.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00078.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00079.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00080.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00081.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00082.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00083.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00084.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00085.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00086.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00087.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00088.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00089.npz",
+        "example_count": 32,
+        "size_bytes": 38306782
+      },
+      {
+        "split": "validation",
+        "file": "validation/shard_00000.npz",
+        "example_count": 32,
+        "size_bytes": 38307422
+      },
+      {
+        "split": "validation",
+        "file": "validation/shard_00001.npz",
+        "example_count": 32,
+        "size_bytes": 38307422
+      },
+      {
+        "split": "validation",
+        "file": "validation/shard_00002.npz",
+        "example_count": 32,
+        "size_bytes": 38307422
+      },
+      {
+        "split": "validation",
+        "file": "validation/shard_00003.npz",
+        "example_count": 32,
+        "size_bytes": 38307422
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00000.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00001.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00002.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00003.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00004.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00005.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00006.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00007.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "test",
+        "file": "test/shard_00008.npz",
+        "example_count": 32,
+        "size_bytes": 38306654
+      },
+      {
+        "split": "train",
+        "file": "train/shard_00090.npz",
+        "example_count": 24,
+        "size_bytes": 28730918
+      },
+      {
+        "split": "validation",
+        "file": "validation/shard_00004.npz",
+        "example_count": 16,
+        "size_bytes": 19155374
+      }
+    ],
+    "skipped": [
+      {
+        "file": "HackRF_2/HackRF_2_20261203_183747_segment_0088.iq",
+        "reason": "missing metadata sidecar"
+      }
+    ],
+    "read_errors": []
+  },
+  "analysis_scope": "All examples in every prepared shard.",
+  "shard_count": 105,
+  "manifest_shard_count": 105,
+  "missing_manifest_shards": [],
+  "unlisted_shards": [],
+  "examples_seen_by_split": {
+    "test": 288,
+    "train": 2904,
+    "validation": 144
+  },
+  "examples_analyzed_by_split": {
+    "test": 288,
+    "train": 2904,
+    "validation": 144
+  },
+  "split_summary": {
+    "test": {
+      "examples": 288,
+      "original_examples": 288,
+      "augmented_examples": 0,
+      "capture_count": 36,
+      "iq_rms": {
+        "p00": 0.0014401300577446818,
+        "p01": 0.0014562437718268484,
+        "p25": 0.004198972834274173,
+        "p50": 0.005780233535915613,
+        "p75": 0.007047080434858799,
+        "p99": 0.012956391256302593,
+        "p100": 0.016091398894786835
+      },
+      "iq_mean_i": {
+        "p00": -3.2500000088475645e-05,
+        "p01": -2.8732812534144614e-05,
+        "p25": -3.6914062206960807e-06,
+        "p50": 1.1523437478899723e-05,
+        "p75": 5.5566406444995664e-05,
+        "p99": 0.00015422031428897752,
+        "p100": 0.0001864843798102811
+      },
+      "iq_mean_q": {
+        "p00": -5.492187483469024e-05,
+        "p01": -3.4846094786189495e-05,
+        "p25": -2.9101562404321157e-06,
+        "p50": 8.632812750875019e-06,
+        "p75": 3.804687639785698e-05,
+        "p99": 9.737577936903099e-05,
+        "p100": 0.00013781250163447112
+      },
+      "iq_std_i": {
+        "p00": 0.0010098997736349702,
+        "p01": 0.0010285459540318698,
+        "p25": 0.003024513425771147,
+        "p50": 0.004130766494199634,
+        "p75": 0.005028794519603252,
+        "p99": 0.009152966039255259,
+        "p100": 0.011369667947292328
+      },
+      "iq_std_q": {
+        "p00": 0.0010108014103025198,
+        "p01": 0.0010290728439576924,
+        "p25": 0.0029168574255891144,
+        "p50": 0.004062435356900096,
+        "p75": 0.004973243689164519,
+        "p99": 0.009170053265988826,
+        "p100": 0.011386963538825512
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.011048543266952038,
+        "p01": 0.011048543266952038,
+        "p25": 0.049410589039325714,
+        "p50": 0.05687585845589638,
+        "p75": 0.0703125,
+        "p99": 0.09440780028700828,
+        "p100": 0.109375
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.63986206054688,
+        "p01": -86.50975936889648,
+        "p25": -78.1113338470459,
+        "p50": -75.2625732421875,
+        "p75": -74.60369110107422,
+        "p99": -72.0105054473877,
+        "p100": -68.5807876586914
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.659359455108643,
+        "p01": 5.6761116647720335,
+        "p25": 5.940149784088135,
+        "p50": 6.184846878051758,
+        "p75": 6.595487475395203,
+        "p99": 6.945132803916931,
+        "p100": 7.178524494171143
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.2950471346206714e-06,
+        "p01": -9.954549000505119e-07,
+        "p25": -3.4829290855465254e-07,
+        "p50": 1.1027209427217285e-08,
+        "p75": 3.6749698504192665e-07,
+        "p99": 1.2170489198722138e-06,
+        "p100": 9.403825745915463e-06
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.999916661358931,
+        "p01": 0.9999950882439916,
+        "p25": 0.9999993912478677,
+        "p50": 0.9999999374619353,
+        "p75": 1.0000004173037387,
+        "p99": 1.0000019099930617,
+        "p100": 1.0000027216539793
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -8.0,
+        "p25": -7.533203125,
+        "p50": -7.130859375,
+        "p75": -6.287109375,
+        "p99": -5.4565234375,
+        "p100": -5.33203125
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.39453125,
+        "p01": 2.5062109375,
+        "p25": 2.66552734375,
+        "p50": 3.1357421875,
+        "p75": 4.421875,
+        "p99": 5.659804687499999,
+        "p100": 5.82421875
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    },
+    "train": {
+      "examples": 2904,
+      "original_examples": 968,
+      "augmented_examples": 1936,
+      "capture_count": 121,
+      "iq_rms": {
+        "p00": 0.0014841693919152021,
+        "p01": 0.0015029811928980053,
+        "p25": 0.001576458424096927,
+        "p50": 0.003853897680528462,
+        "p75": 0.011011834954842925,
+        "p99": 0.013151148585602634,
+        "p100": 0.015769023448228836
+      },
+      "iq_mean_i": {
+        "p00": -9.953125118045136e-05,
+        "p01": -4.592263267113594e-05,
+        "p25": -4.375000116851879e-06,
+        "p50": -1.772052016235648e-07,
+        "p75": 4.17103547079023e-06,
+        "p99": 4.630491945135857e-05,
+        "p100": 7.561832171631977e-05
+      },
+      "iq_mean_q": {
+        "p00": -7.142355025280267e-05,
+        "p01": -4.327364847995341e-05,
+        "p25": -3.787968637425365e-06,
+        "p50": 4.253578111956813e-07,
+        "p75": 4.765624908031896e-06,
+        "p99": 4.748935738462016e-05,
+        "p100": 7.346944039454684e-05
+      },
+      "iq_std_i": {
+        "p00": 0.0010349719086661935,
+        "p01": 0.0010572328546550125,
+        "p25": 0.0011131761712022126,
+        "p50": 0.0027172163827344775,
+        "p75": 0.0077903850469738245,
+        "p99": 0.009295715298503635,
+        "p100": 0.011103039607405663
+      },
+      "iq_std_q": {
+        "p00": 0.0010296357795596123,
+        "p01": 0.0010585843643639236,
+        "p25": 0.0011149522615596652,
+        "p50": 0.002714895294047892,
+        "p75": 0.007797561585903168,
+        "p99": 0.009314528089016675,
+        "p100": 0.011197523213922977
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.010758455842733383,
+        "p01": 0.010841541606932879,
+        "p25": 0.011094311717897654,
+        "p50": 0.049410589039325714,
+        "p75": 0.08351699821650982,
+        "p99": 0.10923363395035267,
+        "p100": 0.11267347633838654
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.43830108642578,
+        "p01": -86.25516334533691,
+        "p25": -85.80657958984375,
+        "p50": -77.99812316894531,
+        "p75": -69.31940078735352,
+        "p99": -68.44413764953613,
+        "p100": -68.2956314086914
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.622128963470459,
+        "p01": 5.640370597839356,
+        "p25": 5.676717400550842,
+        "p50": 5.69478964805603,
+        "p75": 5.9140366315841675,
+        "p99": 6.084078941345215,
+        "p100": 6.242814064025879
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.615015095564271e-06,
+        "p01": -1.1729964104200925e-06,
+        "p25": -2.626528299669795e-07,
+        "p50": 2.387741845158578e-07,
+        "p75": 1.0643761223756677e-06,
+        "p99": 8.287456083820129e-06,
+        "p100": 1.1867220641609406e-05
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.9999036005445889,
+        "p01": 0.9999325670744053,
+        "p25": 0.9999966605464169,
+        "p50": 0.9999994338547891,
+        "p75": 1.000000610389062,
+        "p99": 1.000003155670755,
+        "p100": 1.0000043424525793
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -8.0,
+        "p25": -7.85546875,
+        "p50": -7.337890625,
+        "p75": -6.0078125,
+        "p99": -5.87109375,
+        "p100": -5.703125
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.36328125,
+        "p01": 2.44341796875,
+        "p25": 2.6015625,
+        "p50": 2.701171875,
+        "p75": 2.81640625,
+        "p99": 3.904121093749999,
+        "p100": 4.86328125
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    },
+    "validation": {
+      "examples": 144,
+      "original_examples": 144,
+      "augmented_examples": 0,
+      "capture_count": 18,
+      "iq_rms": {
+        "p00": 0.0014563555596396327,
+        "p01": 0.0014750686124898494,
+        "p25": 0.0015462040901184082,
+        "p50": 0.003068572434131056,
+        "p75": 0.005618355586193502,
+        "p99": 0.008343807095661756,
+        "p100": 0.008711480535566807
+      },
+      "iq_mean_i": {
+        "p00": -2.8359374482533894e-05,
+        "p01": -2.255546847663936e-05,
+        "p25": -2.5976563051699486e-06,
+        "p50": 2.7343749309238774e-07,
+        "p75": 4.3945312881987775e-06,
+        "p99": 2.4050000720308157e-05,
+        "p100": 2.4843749997671694e-05
+      },
+      "iq_mean_q": {
+        "p00": -2.5078124963329174e-05,
+        "p01": -2.1796093933517112e-05,
+        "p25": -3.5351562246432877e-06,
+        "p50": 5.468750146064849e-07,
+        "p75": 4.3164062617506715e-06,
+        "p99": 2.209765612860792e-05,
+        "p100": 3.351562554598786e-05
+      },
+      "iq_std_i": {
+        "p00": 0.0010293452069163322,
+        "p01": 0.0010367419535759837,
+        "p25": 0.001093957049306482,
+        "p50": 0.002156768401619047,
+        "p75": 0.003980971407145262,
+        "p99": 0.005884059322997926,
+        "p100": 0.006154295057058334
+      },
+      "iq_std_q": {
+        "p00": 0.0010302131995558739,
+        "p01": 0.001034921130631119,
+        "p25": 0.0010954223689623177,
+        "p50": 0.0021660872153006494,
+        "p75": 0.00393768516369164,
+        "p99": 0.005915766982361671,
+        "p100": 0.006165591534227133
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.011048543266952038,
+        "p01": 0.011048543266952038,
+        "p25": 0.011048543266952038,
+        "p50": 0.03282470442354679,
+        "p75": 0.05687585845589638,
+        "p99": 0.06720566749572754,
+        "p100": 0.06720566749572754
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.5003433227539,
+        "p01": -86.382349319458,
+        "p25": -85.97589492797852,
+        "p50": -80.85626983642578,
+        "p75": -75.19207191467285,
+        "p99": -74.25112228393554,
+        "p100": -74.22307586669922
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.630773067474365,
+        "p01": 5.642633976936341,
+        "p25": 5.680660367012024,
+        "p50": 5.706514120101929,
+        "p75": 5.77079451084137,
+        "p99": 6.139926657676697,
+        "p100": 6.218173980712891
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.3785853031496002e-06,
+        "p01": -1.1249886530003772e-06,
+        "p25": -3.7303677572124184e-07,
+        "p50": 7.783015172421012e-08,
+        "p75": 4.502896765357118e-07,
+        "p99": 1.2216134404447551e-06,
+        "p100": 1.2776400513257496e-06
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.9999964754302737,
+        "p01": 0.9999972447163697,
+        "p25": 0.9999993851167421,
+        "p50": 1.0000002238055477,
+        "p75": 1.0000008833392324,
+        "p99": 1.000003233348216,
+        "p100": 1.0000036376253134
+      },
+      "normalized_spectrogram_min": {
+        "p00": -7.90234375,
+        "p01": -7.8694140625,
+        "p25": -7.6953125,
+        "p50": -6.78515625,
+        "p75": -5.97265625,
+        "p99": -5.8727734375,
+        "p100": -5.8671875
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.46875,
+        "p01": 2.47685546875,
+        "p25": 2.6552734375,
+        "p50": 2.77734375,
+        "p75": 3.77587890625,
+        "p99": 5.1793359374999985,
+        "p100": 5.41015625
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    }
+  },
+  "source_summary": {
+    "1|HackRF_2|146685000": {
+      "examples": 1656,
+      "original_examples": 696,
+      "augmented_examples": 960,
+      "capture_count": 87,
+      "iq_rms": {
+        "p00": 0.0014401300577446818,
+        "p01": 0.0014881297887768597,
+        "p25": 0.001536295545520261,
+        "p50": 0.0015811403281986713,
+        "p75": 0.001646091608563438,
+        "p99": 0.006183522706851364,
+        "p100": 0.007999672554433346
+      },
+      "iq_mean_i": {
+        "p00": -8.749999688006938e-05,
+        "p01": -9.468580401517102e-06,
+        "p25": -2.342845277780725e-06,
+        "p50": 2.623489478992269e-07,
+        "p75": 3.2187410852202447e-06,
+        "p99": 0.00011051562505599608,
+        "p100": 0.0001864843798102811
+      },
+      "iq_mean_q": {
+        "p00": -3.960937465308234e-05,
+        "p01": -8.160156130543329e-06,
+        "p25": -1.9082118853930297e-06,
+        "p50": 6.872919016132073e-07,
+        "p75": 3.5245017215856933e-06,
+        "p99": 7.448046708304908e-05,
+        "p100": 0.00013781250163447112
+      },
+      "iq_std_i": {
+        "p00": 0.0010098997736349702,
+        "p01": 0.0010464298306033016,
+        "p25": 0.0010866917436942458,
+        "p50": 0.0011175282998010516,
+        "p75": 0.0011660987802315503,
+        "p99": 0.004463261761702597,
+        "p100": 0.005804756190627813
+      },
+      "iq_std_q": {
+        "p00": 0.0010108014103025198,
+        "p01": 0.0010469906905200333,
+        "p25": 0.001086341799236834,
+        "p50": 0.001118360843975097,
+        "p75": 0.0011639264994300902,
+        "p99": 0.004323429451324048,
+        "p100": 0.005500820465385914
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.010758455842733383,
+        "p01": 0.010813883179798723,
+        "p25": 0.011048543266952038,
+        "p50": 0.01110098185017705,
+        "p75": 0.01184712559916079,
+        "p99": 0.07830034270882608,
+        "p100": 0.109375
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.63986206054688,
+        "p01": -86.33354949951172,
+        "p25": -86.03967666625977,
+        "p50": -85.77539825439453,
+        "p75": -85.42716217041016,
+        "p99": -74.24392547607421,
+        "p100": -71.92666625976562
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.6256937980651855,
+        "p01": 5.644636869430542,
+        "p25": 5.677574634552002,
+        "p50": 5.691956996917725,
+        "p75": 5.713716983795166,
+        "p99": 6.776111650466919,
+        "p100": 6.942296028137207
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.615015095564271e-06,
+        "p01": -1.295179515899875e-06,
+        "p25": -3.9314722329866533e-07,
+        "p50": 9.847494263613745e-09,
+        "p75": 3.96651952948833e-07,
+        "p99": 1.2790182411460005e-06,
+        "p100": 4.197428347710472e-06
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.9999686817713684,
+        "p01": 0.9999966105549554,
+        "p25": 0.9999987971714009,
+        "p50": 1.000000059236175,
+        "p75": 1.0000011860196878,
+        "p99": 1.0000033913625048,
+        "p100": 1.0000043424525793
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -7.59609375,
+        "p25": -6.0712890625,
+        "p50": -6.0078125,
+        "p75": -5.95703125,
+        "p99": -5.58203125,
+        "p100": -5.33203125
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.39453125,
+        "p01": 2.50693359375,
+        "p25": 2.625,
+        "p50": 2.703125,
+        "p75": 2.8046875,
+        "p99": 3.24501953125,
+        "p100": 3.517578125
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    },
+    "0|HackRF_1|14200000": {
+      "examples": 1680,
+      "original_examples": 704,
+      "augmented_examples": 976,
+      "capture_count": 88,
+      "iq_rms": {
+        "p00": 0.0038288424257189035,
+        "p01": 0.0038643624493852257,
+        "p25": 0.00405255937948823,
+        "p50": 0.006530113751068711,
+        "p75": 0.011584723135456443,
+        "p99": 0.013333790116012097,
+        "p100": 0.016091398894786835
+      },
+      "iq_mean_i": {
+        "p00": -9.953125118045136e-05,
+        "p01": -4.967969081917545e-05,
+        "p25": -9.66249217526638e-06,
+        "p50": -4.817023864234216e-07,
+        "p75": 9.379516768603935e-06,
+        "p99": 5.6632574014656725e-05,
+        "p100": 7.561832171631977e-05
+      },
+      "iq_mean_q": {
+        "p00": -7.142355025280267e-05,
+        "p01": -5.058781913248822e-05,
+        "p25": -8.742858881305438e-06,
+        "p50": 5.468750146064849e-07,
+        "p75": 9.582118536854978e-06,
+        "p99": 5.237076544290178e-05,
+        "p100": 7.346944039454684e-05
+      },
+      "iq_std_i": {
+        "p00": 0.002697515534237027,
+        "p01": 0.0027228116150945425,
+        "p25": 0.0028681643307209015,
+        "p50": 0.004618167411535978,
+        "p75": 0.008191821165382862,
+        "p99": 0.009429417494684457,
+        "p100": 0.011369667947292328
+      },
+      "iq_std_q": {
+        "p00": 0.0026801542844623327,
+        "p01": 0.0027200214238837363,
+        "p25": 0.002870568714570254,
+        "p50": 0.0046124381478875875,
+        "p75": 0.008192846085876226,
+        "p99": 0.009450906151905657,
+        "p100": 0.011386963538825512
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.04207159951329231,
+        "p01": 0.04555431008338928,
+        "p25": 0.05633673816919327,
+        "p50": 0.06268388777971268,
+        "p75": 0.09836579486727715,
+        "p99": 0.1096559263020754,
+        "p100": 0.11267347633838654
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -78.07784271240234,
+        "p01": -77.98244956970215,
+        "p25": -77.58316230773926,
+        "p50": -74.89007186889648,
+        "p75": -68.86345863342285,
+        "p99": -68.41226654052734,
+        "p100": -68.2956314086914
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.622128963470459,
+        "p01": 5.638845052719116,
+        "p25": 5.679294228553772,
+        "p50": 5.919574022293091,
+        "p75": 5.983404159545898,
+        "p99": 6.681093850135804,
+        "p100": 7.178524494171143
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.2248048527707324e-06,
+        "p01": -9.898399631313234e-07,
+        "p25": -1.1507557300434168e-07,
+        "p50": 5.676931070743229e-07,
+        "p75": 3.1539158561029936e-06,
+        "p99": 8.8929758313804e-06,
+        "p100": 1.1867220641609406e-05
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.9999036005445889,
+        "p01": 0.9999260410755455,
+        "p25": 0.9999738136537479,
+        "p50": 0.9999990793673343,
+        "p75": 1.0000001047198679,
+        "p99": 1.0000016043306938,
+        "p100": 1.0000024738270734
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -8.0,
+        "p25": -8.0,
+        "p50": -7.619140625,
+        "p75": -7.453125,
+        "p99": -6.887148437499999,
+        "p100": -6.43359375
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.36328125,
+        "p01": 2.43359375,
+        "p25": 2.572265625,
+        "p50": 2.71875,
+        "p75": 2.98681640625,
+        "p99": 5.144921875000001,
+        "p100": 5.82421875
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    }
+  },
+  "augmentation_summary": {
+    "test|original|original=True": {
+      "examples": 288,
+      "original_examples": 288,
+      "augmented_examples": 0,
+      "capture_count": 36,
+      "iq_rms": {
+        "p00": 0.0014401300577446818,
+        "p01": 0.0014562437718268484,
+        "p25": 0.004198972834274173,
+        "p50": 0.005780233535915613,
+        "p75": 0.007047080434858799,
+        "p99": 0.012956391256302593,
+        "p100": 0.016091398894786835
+      },
+      "iq_mean_i": {
+        "p00": -3.2500000088475645e-05,
+        "p01": -2.8732812534144614e-05,
+        "p25": -3.6914062206960807e-06,
+        "p50": 1.1523437478899723e-05,
+        "p75": 5.5566406444995664e-05,
+        "p99": 0.00015422031428897752,
+        "p100": 0.0001864843798102811
+      },
+      "iq_mean_q": {
+        "p00": -5.492187483469024e-05,
+        "p01": -3.4846094786189495e-05,
+        "p25": -2.9101562404321157e-06,
+        "p50": 8.632812750875019e-06,
+        "p75": 3.804687639785698e-05,
+        "p99": 9.737577936903099e-05,
+        "p100": 0.00013781250163447112
+      },
+      "iq_std_i": {
+        "p00": 0.0010098997736349702,
+        "p01": 0.0010285459540318698,
+        "p25": 0.003024513425771147,
+        "p50": 0.004130766494199634,
+        "p75": 0.005028794519603252,
+        "p99": 0.009152966039255259,
+        "p100": 0.011369667947292328
+      },
+      "iq_std_q": {
+        "p00": 0.0010108014103025198,
+        "p01": 0.0010290728439576924,
+        "p25": 0.0029168574255891144,
+        "p50": 0.004062435356900096,
+        "p75": 0.004973243689164519,
+        "p99": 0.009170053265988826,
+        "p100": 0.011386963538825512
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.011048543266952038,
+        "p01": 0.011048543266952038,
+        "p25": 0.049410589039325714,
+        "p50": 0.05687585845589638,
+        "p75": 0.0703125,
+        "p99": 0.09440780028700828,
+        "p100": 0.109375
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.63986206054688,
+        "p01": -86.50975936889648,
+        "p25": -78.1113338470459,
+        "p50": -75.2625732421875,
+        "p75": -74.60369110107422,
+        "p99": -72.0105054473877,
+        "p100": -68.5807876586914
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.659359455108643,
+        "p01": 5.6761116647720335,
+        "p25": 5.940149784088135,
+        "p50": 6.184846878051758,
+        "p75": 6.595487475395203,
+        "p99": 6.945132803916931,
+        "p100": 7.178524494171143
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.2950471346206714e-06,
+        "p01": -9.954549000505119e-07,
+        "p25": -3.4829290855465254e-07,
+        "p50": 1.1027209427217285e-08,
+        "p75": 3.6749698504192665e-07,
+        "p99": 1.2170489198722138e-06,
+        "p100": 9.403825745915463e-06
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.999916661358931,
+        "p01": 0.9999950882439916,
+        "p25": 0.9999993912478677,
+        "p50": 0.9999999374619353,
+        "p75": 1.0000004173037387,
+        "p99": 1.0000019099930617,
+        "p100": 1.0000027216539793
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -8.0,
+        "p25": -7.533203125,
+        "p50": -7.130859375,
+        "p75": -6.287109375,
+        "p99": -5.4565234375,
+        "p100": -5.33203125
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.39453125,
+        "p01": 2.5062109375,
+        "p25": 2.66552734375,
+        "p50": 3.1357421875,
+        "p75": 4.421875,
+        "p99": 5.659804687499999,
+        "p100": 5.82421875
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    },
+    "train|original|original=True": {
+      "examples": 968,
+      "original_examples": 968,
+      "augmented_examples": 0,
+      "capture_count": 121,
+      "iq_rms": {
+        "p00": 0.0014841693919152021,
+        "p01": 0.001502088017296046,
+        "p25": 0.0015758221270516515,
+        "p50": 0.0038529171142727137,
+        "p75": 0.011028708424419165,
+        "p99": 0.013129235077649359,
+        "p100": 0.015769023448228836
+      },
+      "iq_mean_i": {
+        "p00": -9.953125118045136e-05,
+        "p01": -4.838281227421248e-05,
+        "p25": -5.156250153959263e-06,
+        "p50": -3.906249901319825e-07,
+        "p75": 4.0820312960931915e-06,
+        "p99": 5.1292187672515985e-05,
+        "p100": 7.257812831085175e-05
+      },
+      "iq_mean_q": {
+        "p00": -6.421875150408596e-05,
+        "p01": -4.556797015538905e-05,
+        "p25": -3.2812499739520717e-06,
+        "p50": 6.24999984211172e-07,
+        "p75": 4.999999873689376e-06,
+        "p99": 4.5249220202095016e-05,
+        "p100": 6.585937808267772e-05
+      },
+      "iq_std_i": {
+        "p00": 0.0010349719086661935,
+        "p01": 0.001050097574479878,
+        "p25": 0.0011124237207695842,
+        "p50": 0.002719707088544965,
+        "p75": 0.007803895743563771,
+        "p99": 0.009274242687970401,
+        "p100": 0.011103039607405663
+      },
+      "iq_std_q": {
+        "p00": 0.0010355598060414195,
+        "p01": 0.0010574261110741646,
+        "p25": 0.0011150241480208933,
+        "p50": 0.0027126321801915765,
+        "p75": 0.007777042570523918,
+        "p99": 0.009290119362995031,
+        "p100": 0.011197523213922977
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.011048543266952038,
+        "p01": 0.011048543266952038,
+        "p25": 0.011048543266952038,
+        "p50": 0.049410589039325714,
+        "p75": 0.0845051109790802,
+        "p99": 0.10965365916490555,
+        "p100": 0.11267347633838654
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.35493469238281,
+        "p01": -86.24679664611817,
+        "p25": -85.80885314941406,
+        "p50": -77.99032974243164,
+        "p75": -69.32022094726562,
+        "p99": -68.46496643066406,
+        "p100": -68.30948638916016
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.6256937980651855,
+        "p01": 5.64650598526001,
+        "p25": 5.6774280071258545,
+        "p50": 5.693941116333008,
+        "p75": 5.924636244773865,
+        "p99": 6.076248927116394,
+        "p100": 6.242814064025879
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.431408082075168e-06,
+        "p01": -1.1824483050699023e-06,
+        "p25": -3.1539832288519044e-07,
+        "p50": 1.7834625297865249e-07,
+        "p75": 1.0913943154809178e-06,
+        "p99": 8.194391867971882e-06,
+        "p100": 9.997325421461792e-06
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.999920448092615,
+        "p01": 0.9999333541811618,
+        "p25": 0.9999966826539585,
+        "p50": 0.9999996254287318,
+        "p75": 1.0000008162280563,
+        "p99": 1.0000032189840122,
+        "p100": 1.0000042025782352
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -8.0,
+        "p25": -7.8193359375,
+        "p50": -7.396484375,
+        "p75": -6.0078125,
+        "p99": -5.903671875,
+        "p100": -5.87109375
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.40234375,
+        "p01": 2.4479296875,
+        "p25": 2.59765625,
+        "p50": 2.69921875,
+        "p75": 2.8095703125,
+        "p99": 3.8938671875,
+        "p100": 4.86328125
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    },
+    "train|aug_01|original=False": {
+      "examples": 968,
+      "original_examples": 0,
+      "augmented_examples": 968,
+      "capture_count": 121,
+      "iq_rms": {
+        "p00": 0.00148676591925323,
+        "p01": 0.0015036077494733036,
+        "p25": 0.0015770590398460627,
+        "p50": 0.003859319258481264,
+        "p75": 0.01103108562529087,
+        "p99": 0.013151778504252438,
+        "p100": 0.01566263474524021
+      },
+      "iq_mean_i": {
+        "p00": -6.244742689887062e-05,
+        "p01": -4.471487609407632e-05,
+        "p25": -4.256880743014335e-06,
+        "p50": -2.626484558732045e-07,
+        "p75": 4.4097683939980925e-06,
+        "p99": 4.1593124078644935e-05,
+        "p100": 6.455281982198358e-05
+      },
+      "iq_mean_q": {
+        "p00": -6.44306346657686e-05,
+        "p01": -4.1660772803879806e-05,
+        "p25": -3.742105491255643e-06,
+        "p50": 3.716713194990007e-07,
+        "p75": 4.8080031547215185e-06,
+        "p99": 4.455560047063048e-05,
+        "p100": 7.346944039454684e-05
+      },
+      "iq_std_i": {
+        "p00": 0.0010459207696840167,
+        "p01": 0.0010598397406283767,
+        "p25": 0.0011151109647471458,
+        "p50": 0.0027188222156837583,
+        "p75": 0.007799505605362356,
+        "p99": 0.00927566309459508,
+        "p100": 0.011070565320551395
+      },
+      "iq_std_q": {
+        "p00": 0.0010296357795596123,
+        "p01": 0.0010595674079377205,
+        "p25": 0.001114822953240946,
+        "p50": 0.002727412967942655,
+        "p75": 0.007797561585903168,
+        "p99": 0.009318254608660937,
+        "p100": 0.011079592630267143
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.010758455842733383,
+        "p01": 0.010821455605328083,
+        "p25": 0.01127228420227766,
+        "p50": 0.04938817024230957,
+        "p75": 0.08275300823152065,
+        "p99": 0.1091472851485014,
+        "p100": 0.1115100309252739
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.39889526367188,
+        "p01": -86.26007865905761,
+        "p25": -85.80481147766113,
+        "p50": -78.00308609008789,
+        "p75": -69.31381416320801,
+        "p99": -68.43713088989257,
+        "p100": -68.2956314086914
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.627931594848633,
+        "p01": 5.638430428504944,
+        "p25": 5.67603075504303,
+        "p50": 5.6959803104400635,
+        "p75": 5.914405465126038,
+        "p99": 6.098350105285645,
+        "p100": 6.234841346740723
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.615015095564271e-06,
+        "p01": -1.194986048188051e-06,
+        "p25": -2.16029166928696e-07,
+        "p50": 2.507693768696797e-07,
+        "p75": 1.0874257949695642e-06,
+        "p99": 7.998473833944736e-06,
+        "p100": 1.1867220641609406e-05
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.9999036005445889,
+        "p01": 0.9999331841056325,
+        "p25": 0.9999967725247689,
+        "p50": 0.9999993884712272,
+        "p75": 1.0000005107192078,
+        "p99": 1.0000032291669667,
+        "p100": 1.0000043424525793
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -8.0,
+        "p25": -7.951171875,
+        "p50": -7.337890625,
+        "p75": -6.01171875,
+        "p99": -5.8385546875,
+        "p100": -5.703125
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.369140625,
+        "p01": 2.4459765625,
+        "p25": 2.599609375,
+        "p50": 2.7001953125,
+        "p75": 2.818359375,
+        "p99": 3.94400390625,
+        "p100": 4.86328125
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    },
+    "train|aug_02|original=False": {
+      "examples": 968,
+      "original_examples": 0,
+      "augmented_examples": 968,
+      "capture_count": 121,
+      "iq_rms": {
+        "p00": 0.0014848484424874187,
+        "p01": 0.0015044606081210078,
+        "p25": 0.0015770234167575836,
+        "p50": 0.003856565454043448,
+        "p75": 0.010995360324159265,
+        "p99": 0.013125070985406639,
+        "p100": 0.014778095297515392
+      },
+      "iq_mean_i": {
+        "p00": -6.655949982814491e-05,
+        "p01": -4.070477607456269e-05,
+        "p25": -3.828044441434031e-06,
+        "p50": 2.2503733099199508e-08,
+        "p75": 4.027692966701579e-06,
+        "p99": 4.378813155199177e-05,
+        "p100": 7.561832171631977e-05
+      },
+      "iq_mean_q": {
+        "p00": -7.142355025280267e-05,
+        "p01": -3.80110893456731e-05,
+        "p25": -4.1830121517705265e-06,
+        "p50": 1.0349392809416713e-07,
+        "p75": 4.35586969160795e-06,
+        "p99": 4.7879985504550884e-05,
+        "p100": 6.430876965168864e-05
+      },
+      "iq_std_i": {
+        "p00": 0.0010464474325999618,
+        "p01": 0.001057843982707709,
+        "p25": 0.0011130999773740768,
+        "p50": 0.002711676526814699,
+        "p75": 0.007770093972794712,
+        "p99": 0.009289216147735715,
+        "p100": 0.010508464649319649
+      },
+      "iq_std_q": {
+        "p00": 0.001042235759086907,
+        "p01": 0.0010609821288380772,
+        "p25": 0.0011148906487505883,
+        "p50": 0.002711370587348938,
+        "p75": 0.007779690669849515,
+        "p99": 0.009264590321108702,
+        "p100": 0.01039064396172762
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.010758920572698116,
+        "p01": 0.010836812974885106,
+        "p25": 0.0112286654766649,
+        "p50": 0.049177926033735275,
+        "p75": 0.08351699821650982,
+        "p99": 0.1087884882092476,
+        "p100": 0.1109052300453186
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.43830108642578,
+        "p01": -86.25608688354492,
+        "p25": -85.80715942382812,
+        "p50": -78.00798034667969,
+        "p75": -69.33422470092773,
+        "p99": -68.44499954223633,
+        "p100": -68.29629516601562
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.622128963470459,
+        "p01": 5.638915891647339,
+        "p25": 5.676870584487915,
+        "p50": 5.6947503089904785,
+        "p75": 5.904587030410767,
+        "p99": 6.085346655845642,
+        "p100": 6.199117183685303
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.5832455337986081e-06,
+        "p01": -1.118250638916897e-06,
+        "p25": -2.606275325621883e-07,
+        "p50": 2.788201574197848e-07,
+        "p75": 9.92200755128747e-07,
+        "p99": 8.695176723269521e-06,
+        "p100": 1.0488690852707103e-05
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.9999159350192907,
+        "p01": 0.9999299820499966,
+        "p25": 0.9999966160376931,
+        "p50": 0.9999993244987065,
+        "p75": 1.0000005242748131,
+        "p99": 1.0000030309364427,
+        "p100": 1.0000041996731777
+      },
+      "normalized_spectrogram_min": {
+        "p00": -8.0,
+        "p01": -8.0,
+        "p25": -7.8408203125,
+        "p50": -7.2890625,
+        "p75": -6.0078125,
+        "p99": -5.8671875,
+        "p100": -5.72265625
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.36328125,
+        "p01": 2.44271484375,
+        "p25": 2.607421875,
+        "p50": 2.701171875,
+        "p75": 2.818359375,
+        "p99": 3.891210937500001,
+        "p100": 4.7734375
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    },
+    "validation|original|original=True": {
+      "examples": 144,
+      "original_examples": 144,
+      "augmented_examples": 0,
+      "capture_count": 18,
+      "iq_rms": {
+        "p00": 0.0014563555596396327,
+        "p01": 0.0014750686124898494,
+        "p25": 0.0015462040901184082,
+        "p50": 0.003068572434131056,
+        "p75": 0.005618355586193502,
+        "p99": 0.008343807095661756,
+        "p100": 0.008711480535566807
+      },
+      "iq_mean_i": {
+        "p00": -2.8359374482533894e-05,
+        "p01": -2.255546847663936e-05,
+        "p25": -2.5976563051699486e-06,
+        "p50": 2.7343749309238774e-07,
+        "p75": 4.3945312881987775e-06,
+        "p99": 2.4050000720308157e-05,
+        "p100": 2.4843749997671694e-05
+      },
+      "iq_mean_q": {
+        "p00": -2.5078124963329174e-05,
+        "p01": -2.1796093933517112e-05,
+        "p25": -3.5351562246432877e-06,
+        "p50": 5.468750146064849e-07,
+        "p75": 4.3164062617506715e-06,
+        "p99": 2.209765612860792e-05,
+        "p100": 3.351562554598786e-05
+      },
+      "iq_std_i": {
+        "p00": 0.0010293452069163322,
+        "p01": 0.0010367419535759837,
+        "p25": 0.001093957049306482,
+        "p50": 0.002156768401619047,
+        "p75": 0.003980971407145262,
+        "p99": 0.005884059322997926,
+        "p100": 0.006154295057058334
+      },
+      "iq_std_q": {
+        "p00": 0.0010302131995558739,
+        "p01": 0.001034921130631119,
+        "p25": 0.0010954223689623177,
+        "p50": 0.0021660872153006494,
+        "p75": 0.00393768516369164,
+        "p99": 0.005915766982361671,
+        "p100": 0.006165591534227133
+      },
+      "iq_peak_amplitude": {
+        "p00": 0.011048543266952038,
+        "p01": 0.011048543266952038,
+        "p25": 0.011048543266952038,
+        "p50": 0.03282470442354679,
+        "p75": 0.05687585845589638,
+        "p99": 0.06720566749572754,
+        "p100": 0.06720566749572754
+      },
+      "iq_clip_fraction": {
+        "p00": 0.0,
+        "p01": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "p75": 0.0,
+        "p99": 0.0,
+        "p100": 0.0
+      },
+      "raw_spectrogram_mean_db": {
+        "p00": -86.5003433227539,
+        "p01": -86.382349319458,
+        "p25": -85.97589492797852,
+        "p50": -80.85626983642578,
+        "p75": -75.19207191467285,
+        "p99": -74.25112228393554,
+        "p100": -74.22307586669922
+      },
+      "raw_spectrogram_std_db": {
+        "p00": 5.630773067474365,
+        "p01": 5.642633976936341,
+        "p25": 5.680660367012024,
+        "p50": 5.706514120101929,
+        "p75": 5.77079451084137,
+        "p99": 6.139926657676697,
+        "p100": 6.218173980712891
+      },
+      "normalized_spectrogram_mean": {
+        "p00": -1.3785853031496002e-06,
+        "p01": -1.1249886530003772e-06,
+        "p25": -3.7303677572124184e-07,
+        "p50": 7.783015172421012e-08,
+        "p75": 4.502896765357118e-07,
+        "p99": 1.2216134404447551e-06,
+        "p100": 1.2776400513257496e-06
+      },
+      "normalized_spectrogram_std": {
+        "p00": 0.9999964754302737,
+        "p01": 0.9999972447163697,
+        "p25": 0.9999993851167421,
+        "p50": 1.0000002238055477,
+        "p75": 1.0000008833392324,
+        "p99": 1.000003233348216,
+        "p100": 1.0000036376253134
+      },
+      "normalized_spectrogram_min": {
+        "p00": -7.90234375,
+        "p01": -7.8694140625,
+        "p25": -7.6953125,
+        "p50": -6.78515625,
+        "p75": -5.97265625,
+        "p99": -5.8727734375,
+        "p100": -5.8671875
+      },
+      "normalized_spectrogram_max": {
+        "p00": 2.46875,
+        "p01": 2.47685546875,
+        "p25": 2.6552734375,
+        "p50": 2.77734375,
+        "p75": 3.77587890625,
+        "p99": 5.1793359374999985,
+        "p100": 5.41015625
+      },
+      "spectrogram_finite_fraction": {
+        "p00": 1.0,
+        "p01": 1.0,
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0,
+        "p99": 1.0,
+        "p100": 1.0
+      }
+    }
+  },
+  "split_leakage": {},
+  "manifest_count_mismatches": {},
+  "capture_count": 175,
+  "shard_errors": [],
+  "schema_errors": [],
+  "array_schemas": {
+    "spectrogram": {
+      "dtype": "float16",
+      "example_shape": [
+        778,
+        512
+      ]
+    },
+    "source_id": {
+      "dtype": "int16",
+      "example_shape": []
+    },
+    "iq": {
+      "dtype": "float16",
+      "example_shape": [
+        2,
+        100000
+      ]
+    }
+  },
+  "script_findings": {
+    "captures_with_cross_split_leakage": 0,
+    "has_iq_channels": true,
+    "validation_or_test_augmented_examples": 0,
+    "manifest_example_count_mismatches": {}
+  }
+}
