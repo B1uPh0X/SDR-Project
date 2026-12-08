@@ -1,0 +1,21 @@
+{
+  "dataset": "/home/field/Documents/RF_DATASET",
+  "iq_file_count": 176,
+  "analyzed_iq_file_count": 176,
+  "metadata_file_count": 175,
+  "missing_metadata_count": 1,
+  "invalid_metadata_count": 0,
+  "orphan_metadata_files": [],
+  "total_iq_bytes": 633600000000,
+  "sample_blocks_per_file": 4,
+  "sample_block_bytes": 1048576,
+  "fft_size": 4096,
+  "issue_count": 1,
+  "issues": [
+    {
+      "file": "HackRF_2/HackRF_2_20261203_183747_segment_0088.iq",
+      "issues": "Missing metadata sidecar: HackRF_2_20261203_183747_segment_0088.json"
+    }
+  ],
+  "read_errors": []
+}

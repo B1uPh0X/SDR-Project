@@ -1,0 +1,195 @@
+{
+  "task": "predict metadata center frequency from IQ-derived features",
+  "scope_note": "This is not a modulation/emitter classifier. In this dataset, center frequency and HackRF device are confounded.",
+  "dataset": "/home/field/Documents/RF_DATASET",
+  "class_details": [
+    {
+      "label_id": 0,
+      "center_frequency_hz": 14200000,
+      "devices": [
+        "HackRF_1"
+      ],
+      "capture_count": 88,
+      "train_capture_count": 70,
+      "test_capture_count": 18
+    },
+    {
+      "label_id": 1,
+      "center_frequency_hz": 146685000,
+      "devices": [
+        "HackRF_2"
+      ],
+      "capture_count": 87,
+      "train_capture_count": 69,
+      "test_capture_count": 18
+    }
+  ],
+  "split_method": "Latest timestamp-ordered captures per class held out as test; no windows from a test capture enter training.",
+  "test_fraction_per_class": 0.2,
+  "window_seconds": 0.999424,
+  "sample_rate": 2000000,
+  "fft_size": 4096,
+  "spectrum_bands": 256,
+  "feature_count": 264,
+  "feature_window_count": 157500,
+  "iq_bytes_read": 630000000000,
+  "iq_bytes_read_gib": 586.7332220077515,
+  "workers": 40,
+  "logical_cpu_count": 40,
+  "training_backend": "opencl_gpu",
+  "gpu_used": true,
+  "gpu_devices": [
+    "Intel(R) Graphics [0xe223]",
+    "Intel(R) Graphics [0xe223]"
+  ],
+  "optimizer": {
+    "name": "L-BFGS logistic regression with L2 regularization",
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iterations": 17,
+    "final_loss": 0.000873442092262168
+  },
+  "window_level_test_metrics": {
+    "accuracy": 0.6458024691358024,
+    "macro_f1": 0.5949918052541983,
+    "confusion_matrix": [
+      [
+        16200,
+        0
+      ],
+      [
+        11476,
+        4724
+      ]
+    ],
+    "per_class": [
+      {
+        "precision": 0.5853447029917618,
+        "recall": 1.0,
+        "f1": 0.7384447078129273,
+        "support": 16200
+      },
+      {
+        "precision": 1.0,
+        "recall": 0.29160493827160494,
+        "f1": 0.45153890269546937,
+        "support": 16200
+      }
+    ]
+  },
+  "capture_level_test_metrics": {
+    "accuracy": 0.6388888888888888,
+    "macro_f1": 0.5847382431233363,
+    "confusion_matrix": [
+      [
+        18,
+        0
+      ],
+      [
+        13,
+        5
+      ]
+    ],
+    "per_class": [
+      {
+        "precision": 0.5806451612903226,
+        "recall": 1.0,
+        "f1": 0.7346938775510204,
+        "support": 18
+      },
+      {
+        "precision": 1.0,
+        "recall": 0.2777777777777778,
+        "f1": 0.4347826086956522,
+        "support": 18
+      }
+    ]
+  },
+  "top_standardized_coefficients": [
+    {
+      "feature": "peak_amplitude",
+      "coefficient_for_class_1": -0.12649435733768205
+    },
+    {
+      "feature": "log10_psd_band_099",
+      "coefficient_for_class_1": -0.07939164938364202
+    },
+    {
+      "feature": "log10_psd_band_160",
+      "coefficient_for_class_1": -0.07613422620972017
+    },
+    {
+      "feature": "log10_psd_band_091",
+      "coefficient_for_class_1": -0.07573472369688776
+    },
+    {
+      "feature": "log10_psd_band_152",
+      "coefficient_for_class_1": -0.07534630070150651
+    },
+    {
+      "feature": "log10_psd_band_155",
+      "coefficient_for_class_1": -0.07440258396858605
+    },
+    {
+      "feature": "log10_psd_band_107",
+      "coefficient_for_class_1": -0.07384012462240745
+    },
+    {
+      "feature": "log10_psd_band_052",
+      "coefficient_for_class_1": -0.07354289242497063
+    },
+    {
+      "feature": "log10_psd_band_092",
+      "coefficient_for_class_1": -0.07307702878963283
+    },
+    {
+      "feature": "log10_psd_band_158",
+      "coefficient_for_class_1": -0.07303752848914923
+    },
+    {
+      "feature": "log10_psd_band_046",
+      "coefficient_for_class_1": -0.07298107872184283
+    },
+    {
+      "feature": "log10_psd_band_100",
+      "coefficient_for_class_1": -0.0727040716729686
+    },
+    {
+      "feature": "log10_psd_band_096",
+      "coefficient_for_class_1": -0.0725431824564757
+    },
+    {
+      "feature": "log10_psd_band_060",
+      "coefficient_for_class_1": -0.07240994625920112
+    },
+    {
+      "feature": "log10_psd_band_050",
+      "coefficient_for_class_1": -0.07229443545660993
+    },
+    {
+      "feature": "log10_psd_band_048",
+      "coefficient_for_class_1": -0.07228181361198123
+    },
+    {
+      "feature": "log10_psd_band_159",
+      "coefficient_for_class_1": -0.072275189250667
+    },
+    {
+      "feature": "log10_psd_band_045",
+      "coefficient_for_class_1": -0.07197181016655625
+    },
+    {
+      "feature": "log10_psd_band_051",
+      "coefficient_for_class_1": -0.0719615728616239
+    },
+    {
+      "feature": "log10_psd_band_094",
+      "coefficient_for_class_1": -0.07194451489190323
+    }
+  ],
+  "skipped": [
+    "/home/field/Documents/RF_DATASET/HackRF_2/HackRF_2_20261203_183747_segment_0088.iq: missing metadata sidecar"
+  ],
+  "read_errors": [],
+  "elapsed_seconds": 2857.3826724150003
+}

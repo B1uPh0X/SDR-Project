@@ -1,0 +1,319 @@
+{
+  "task": "unsupervised per-source IQ anomaly detection",
+  "algorithm": "Per-source PCA normal model; anomaly score is the sum of normalized retained-subspace Mahalanobis distance and discarded-subspace reconstruction error.",
+  "label_note": "No anomaly ground truth exists. Center frequency/device metadata is used only to maintain separate source baselines, not as the anomaly target. Flagged windows are candidates for review, not confirmed faults or signals.",
+  "split_method": "Latest timestamp-ordered captures per source held out; all windows from each capture stay in one split.",
+  "dataset": "/home/field/Documents/RF_DATASET",
+  "sample_rate": 2000000,
+  "window_seconds": 0.999424,
+  "feature_count": 264,
+  "feature_window_count": 157500,
+  "sources": [
+    {
+      "label_id": 0,
+      "center_frequency_hz": 14200000,
+      "devices": [
+        "HackRF_1"
+      ],
+      "device": "HackRF_1",
+      "pca_components": 1,
+      "pca_variance_retained": 0.9710932374000549,
+      "train_capture_count": 70,
+      "test_capture_count": 18,
+      "training_window_count": 63000,
+      "test_window_count": 16200,
+      "training_threshold": 1.4908745288848877,
+      "training_anomaly_fraction": 0.01,
+      "test_anomaly_fraction": 0.0004938271604938272
+    },
+    {
+      "label_id": 1,
+      "center_frequency_hz": 146685000,
+      "devices": [
+        "HackRF_2"
+      ],
+      "device": "HackRF_2",
+      "pca_components": 1,
+      "pca_variance_retained": 0.9642285704612732,
+      "train_capture_count": 69,
+      "test_capture_count": 18,
+      "training_window_count": 62100,
+      "test_window_count": 16200,
+      "training_threshold": 23.28179168701172,
+      "training_anomaly_fraction": 0.01,
+      "test_anomaly_fraction": 0.8338271604938272
+    }
+  ],
+  "pca_variance_target": 0.95,
+  "anomaly_quantile": 0.99,
+  "backend": "opencl_gpu",
+  "gpu_used": true,
+  "gpu_devices": [
+    "Intel(R) Graphics [0xe223]",
+    "Intel(R) Graphics [0xe223]"
+  ],
+  "workers": 40,
+  "logical_cpu_count": 40,
+  "iq_bytes_read": 630000000000,
+  "iq_bytes_read_gib": 586.7332220077515,
+  "skipped": [
+    "/home/field/Documents/RF_DATASET/HackRF_2/HackRF_2_20261203_183747_segment_0088.iq: missing metadata sidecar"
+  ],
+  "read_errors": [],
+  "elapsed_seconds": 2688.389377329,
+  "flagged_capture_count": 15,
+  "test_capture_count": 36,
+  "test_window_anomaly_count": 13516,
+  "top_test_anomalies": [
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 125,
+      "offset_seconds": 124.928,
+      "anomaly_score": 915.5020751953125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 115,
+      "offset_seconds": 114.93375999999999,
+      "anomaly_score": 914.4140625,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 142,
+      "offset_seconds": 141.918208,
+      "anomaly_score": 901.536376953125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 151,
+      "offset_seconds": 150.913024,
+      "anomaly_score": 899.4922485351562,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 87,
+      "offset_seconds": 86.949888,
+      "anomaly_score": 895.1361694335938,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 86,
+      "offset_seconds": 85.950464,
+      "anomaly_score": 895.0425415039062,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 96,
+      "offset_seconds": 95.944704,
+      "anomaly_score": 892.6641845703125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 124,
+      "offset_seconds": 123.92857599999999,
+      "anomaly_score": 890.267822265625,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 104,
+      "offset_seconds": 103.940096,
+      "anomaly_score": 890.1705322265625,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 114,
+      "offset_seconds": 113.934336,
+      "anomaly_score": 888.884033203125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 106,
+      "offset_seconds": 105.93894399999999,
+      "anomaly_score": 888.5255126953125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 93,
+      "offset_seconds": 92.946432,
+      "anomaly_score": 886.520263671875,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 101,
+      "offset_seconds": 100.941824,
+      "anomaly_score": 885.6817626953125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 81,
+      "offset_seconds": 80.953344,
+      "anomaly_score": 885.3875122070312,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 79,
+      "offset_seconds": 78.95449599999999,
+      "anomaly_score": 883.4149169921875,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 140,
+      "offset_seconds": 139.91935999999998,
+      "anomaly_score": 882.9974365234375,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 92,
+      "offset_seconds": 91.947008,
+      "anomaly_score": 882.2730102539062,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 152,
+      "offset_seconds": 151.91244799999998,
+      "anomaly_score": 881.8645629882812,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 143,
+      "offset_seconds": 142.917632,
+      "anomaly_score": 881.861328125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 102,
+      "offset_seconds": 101.941248,
+      "anomaly_score": 881.0279541015625,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 126,
+      "offset_seconds": 125.927424,
+      "anomaly_score": 880.0748291015625,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 94,
+      "offset_seconds": 93.94585599999999,
+      "anomaly_score": 878.84033203125,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 100,
+      "offset_seconds": 99.94239999999999,
+      "anomaly_score": 878.0626831054688,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 85,
+      "offset_seconds": 84.95103999999999,
+      "anomaly_score": 876.795166015625,
+      "threshold": 23.28179168701172
+    },
+    {
+      "file": "HackRF_2/HackRF_2_20261203_173747_segment_0084.iq",
+      "device": "HackRF_2",
+      "center_frequency_hz": 146685000,
+      "split": "test",
+      "window_index": 116,
+      "offset_seconds": 115.933184,
+      "anomaly_score": 875.11572265625,
+      "threshold": 23.28179168701172
+    }
+  ]
+}
