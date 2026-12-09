@@ -1,0 +1,390 @@
+Detailed Review: RF Denoiser Output Run 2
+==========================================
+
+Review date: 2026-12-09
+Prepared dataset: /home/field/Documents/RF_DATASET_PREP
+Training output: /home/field/Documents/project analysis/rf_denoiser_output_run2
+EDA output: /home/field/Documents/project analysis/rf_prepared_eda
+
+
+EXECUTIVE SUMMARY
+-----------------
+
+The run completed successfully and the saved artifacts are internally consistent.
+The model is a small dilated 1D residual convolutional network with 117,650
+trainable parameters. It was trained for 25 epochs on 968 original held-out
+training windows using 2 Intel XPU devices.
+
+The result is marginal rather than scientifically strong:
+
+- Held-out synthetic test SNR improvement: +0.072 dB
+- Test MSE reduction: 1.65%
+- Validation enhanced SNR improved from 7.955 dB at epoch 1 to
+  12.034 dB at epoch 25
+- Validation gain relative to the identity input improved from -4.017 dB
+  to +0.062 dB
+- Fixed-SNR bins improve at 5, 10, and 15 dB.
+- Fixed-SNR bins degrade at 20, 25, and 30 dB.
+- The 30 dB bin has -1.820 dB SNR degradation and a 52.07% MSE increase.
+
+Conclusion: this checkpoint demonstrates a small low-SNR AWGN improvement, but
+it should not yet be considered a field-ready denoiser. It may actively harm
+clean or high-SNR IQ recordings.
+
+
+DATASET AND EDA REVIEW
+----------------------
+
+The prepared-data EDA analyzed all 3,336 examples in the 105 manifest shards:
+
+- Train: 2,904 examples, 121 captures
+- Validation: 144 examples, 18 captures
+- Test: 288 examples, 288 originals, 36 captures
+- Train originals: 968
+- Train augmented variants: 1,936
+- Validation originals: 144
+- Test originals: 288
+
+The augmentation breakdown is clean:
+
+- train/original: 968
+- train/aug_01: 968
+- train/aug_02: 968
+- validation/original: 144
+- test/original: 288
+
+There are no validation or test augmented examples. No split capture leakage
+was detected, all 105 manifest shards were found, and no manifest count
+mismatches, schema errors, or shard read errors occurred.
+
+IQ and spectrogram integrity:
+
+- IQ arrays have shape [examples, 2, 100000].
+- Spectrogram arrays have shape [examples, 778, 512].
+- IQ is float16 two-channel real/imaginary data scaled from signed int8.
+- Spectrogram dtype is float16.
+- Spectrogram finite fraction is 1.0 in train, validation, and test.
+- No IQ clipping occurred in all splits.
+- Per-sample normalized spectrogram means are approximately zero.
+- Per-sample normalized spectrogram standard deviations are approximately one.
+- These normalization values are consistent across the full analyzed dataset.
+
+Test IQ level distribution:
+
+- IQ RMS median: 0.005780
+- IQ RMS range: 0.001440 to 0.016091
+- Median IQ I/Q standard deviations: approximately 0.00413 / 0.00406
+- Median constellation peak amplitude: 0.056876
+
+Validation IQ is generally lower-amplitude than test:
+
+- Validation IQ RMS median: 0.003069
+- Validation IQ RMS range: 0.001456 to 0.008711
+- Test IQ RMS median: 0.005780
+- Test IQ RMS range: 0.001440 to 0.016091
+
+This is a potential source-distribution mismatch. The training distribution is
+also bimodal in IQ RMS around lower-amplitude and higher-amplitude captures,
+with a median of 0.003854 and a broad 25th-to-75th percentile range of
+0.001576 to 0.011012.
+
+Two source identities are present:
+
+- Source 0: HackRF_1 at 14.2 MHz
+- Source 1: HackRF_2 at 146.685 MHz
+
+The source map is strongly confounded with device and center frequency.
+Therefore, source results cannot establish generalization to a radio type or
+modulation independently of frequency.
+
+
+TRAINING CONFIGURATION
+----------------------
+
+- Task: supervised complex-IQ denoising
+- Noise: independent synthetic complex AWGN
+- Training target: original IQ from training windows
+- SNR training range: 5 to 30 dB
+- Crop length: 4,096 samples
+- Prepared window length: 100,000 samples
+- Learning rate: 2e-4
+- AdamW weight decay: 1e-5
+- Global batch size: 64
+- Per-device batch size: 32
+- GPUs/accelerators: 2 XPU devices
+- Device: xpu:0 and xpu:1, each Intel Graphics [0xe223]
+- Parallel mode: synchronous gradient averaging across replicas
+- Training elapsed time: 41.14 seconds
+- Best epoch: 25
+- Selection metric: enhanced validation SNR
+
+The 117,650 trainable parameters are small enough for fast experimentation.
+The effective global batch size of 64 is reasonable for this data volume.
+However, only 968 original clean windows are used for training because the
+training loader selects original examples rather than augmented variants.
+The 2,904 prepared training examples include 1,936 augmented variants, but the
+denoiser loader excludes those and instead synthesizes fresh AWGN during each
+epoch.
+
+
+TRAINING HISTORY
+----------------
+
+Epoch 1 starts poorly, showing -4.017 dB validation SNR improvement and
+1.4504e-6 validation MSE.
+
+Epoch 2 provides substantial recovery:
+
+- Enhanced validation SNR: 11.155 dB
+- Validation gain: -0.817 dB
+
+Epoch 3 onward is mostly stable:
+
+- Epoch 3 validation gain: -0.129 dB
+- Epoch 10 validation gain: +0.001 dB
+- Epoch 17 validation gain: +0.031 dB
+- Epoch 21 validation gain: +0.033 dB
+- Epoch 24 validation gain: +0.055 dB
+- Epoch 25 validation gain: +0.062 dB
+
+Epoch 18 is the only clear instability:
+
+- Validation enhanced SNR dropped from 12.003 dB at epoch 17 to
+  10.804 dB at epoch 18
+- Validation MSE increased from 5.711e-7 to 7.526e-7
+- The checkpoint recovered at epoch 19 and continued improving
+
+By epoch 25:
+
+- Train MSE: 1.13974e-6
+- Validation MSE: 5.67007e-7
+- Validation input SNR: 11.9716 dB
+- Validation enhanced SNR: 12.0339 dB
+- Validation gain: +0.0623 dB
+
+The validation gain is positive at epoch 25, but it is extremely small in
+absolute terms. The validation MSE and enhanced-SNR curves improve gradually
+after epoch 2, and the result appears to be dominated by denoising weak noise
+rather than a substantial signal-recovery effect.
+
+
+HELD-OUT TEST REVIEW
+--------------------
+
+Random synthetic test SNR, constrained to the training range of 5 to 30 dB:
+
+- Input SNR: 12.479 dB
+- Enhanced SNR: 12.551 dB
+- Improvement: +0.072 dB
+- Input MSE: 1.183587e-6
+- Enhanced MSE: 1.164054e-6
+- MSE reduction: 1.650%
+
+The improvement is measurable but small. It is consistent with the very modest
+validation gains and is far from a clear noise-removal capability.
+
+Fixed-SNR-bin results:
+
+5 dB:
+- Input SNR: 5.000 dB
+- Enhanced SNR: 5.108 dB
+- Gain: +0.108 dB
+- MSE reduction: 2.458%
+
+10 dB:
+- Input SNR: 9.991 dB
+- Enhanced SNR: 10.083 dB
+- Gain: +0.092 dB
+- MSE reduction: 2.091%
+
+15 dB:
+- Input SNR: 14.993 dB
+- Enhanced SNR: 15.032 dB
+- Gain: +0.039 dB
+- MSE reduction: 0.897%
+
+20 dB:
+- Input SNR: 20.000 dB
+- Enhanced SNR: 19.884 dB
+- Gain: -0.116 dB
+- MSE reduction: -2.717%
+
+25 dB:
+- Input SNR: 25.000 dB
+- Enhanced SNR: 24.405 dB
+- Gain: -0.595 dB
+- MSE reduction: -14.684%
+
+30 dB:
+- Input SNR: 30.001 dB
+- Enhanced SNR: 28.181 dB
+- Gain: -1.820 dB
+- MSE reduction: -52.067%
+
+The SNR gains decline monotonically from 5 to 30 dB and turn negative by
+20 dB. The result is not robust across the training range. The model appears
+to bias or distort high-SNR samples rather than merely remove small noise.
+
+
+CHECKPOINT AND REPORT QUALITY
+-----------------------------
+
+Saved artifacts:
+
+- best_model.pt: PyTorch checkpoint, 476 KB
+- training_history.csv: epoch-level train and validation metrics
+- training_report.json: configuration, hardware, test metrics, fixed-SNR bins
+
+The checkpoint contains:
+
+- Model state_dict
+- Model configuration
+- Sample rate
+- Sample format description
+- Training target description
+- Noise model description
+
+The report also provides explicit target caveats. It states that the original
+captures are not verified clean ground truth and that synthetic AWGN gains do
+not prove field-noise suppression or signal fidelity.
+
+That caveat is appropriate and necessary. One remaining limitation is that
+"input SNR" is measured relative to the synthetic noise, not independently
+verified receiver SNR.
+
+
+RISK AND LIMITATION ANALYSIS
+----------------------------
+
+1. Clean-target uncertainty
+
+The model uses original captures as clean targets. Real captures may already
+contain receiver noise, interference, saturation, or spectral contamination.
+Learning to reconstruct those originals can preserve or modify unwanted
+components.
+
+2. Synthetic-noise-only evaluation
+
+The reported gains measure ideal independent complex AWGN. This does not
+validate narrowband interference, colored noise, fading, phase noise,
+frequency offset, impulsive noise, or real receiver artifacts.
+
+3. High-SNR degradation
+
+The model degrades 20 dB, 25 dB, and 30 dB test data. This is a major
+operational concern if the denoiser is used on strong or high-quality signals.
+
+4. Small dataset and small evaluation set
+
+Training uses 968 original windows and 121 captures. Test uses 288 windows
+from 36 captures. Fixed-SNR results use one generated noise realization for
+each window. These sizes are too small to establish statistical robustness.
+
+5. Epoch instability
+
+Epoch 18 caused a substantial validation regression before recovery. This
+should be investigated through repeated seeds and more stable early stopping.
+
+6. Distribution mismatch
+
+Validation and test IQ RMS distributions differ from portions of training.
+Chronological capture splitting does not guarantee stationarity over source
+captures.
+
+7. Source confounding
+
+Device and center frequency vary together in the manifest source labels.
+The model does not have a clean way to distinguish radio hardware from frequency
+when evaluating source-specific behavior.
+
+8. Lack of perceptual or signal-fidelity metrics
+
+MSE and SNR do not capture constellation distortion, spectral side effects,
+phase recovery, symbol error rate, modulation fidelity, or downstream anomaly
+performance.
+
+
+EVALUATION-LOGIC ASSESSMENT
+---------------------------
+
+The test uses crops from all test windows, with synthetic noise generated
+uniformly from 5 to 30 dB. Fixed-SNR bins are evaluated separately.
+
+Positive aspects:
+
+- Capture-level splitting avoids cross-capture leakage.
+- Validation and test are not used for normalization or augmentation.
+- The held-out test set is only evaluated after checkpoint selection.
+- Fixed-SNR bins make SNR-dependent behavior explicit.
+- The report distinguishes identity MSE and enhanced MSE.
+
+Potential concern:
+
+- The fixed-SNR bins use the same 288 test windows and crop RNG, but separate
+  noise samples for each SNR. This is appropriate for controlled comparison,
+  as long as conclusions recognize that the test population remains limited.
+
+Most important concern:
+
+- Validation selection is based on enhanced SNR, not on worst-case or
+  high-SNR degradation. A selection metric that includes low-SNR and high-SNR
+  bins would be more likely to produce an operationally safe checkpoint.
+
+
+RECOMMENDED NEXT STEPS
+----------------------
+
+1. Do not deploy the current checkpoint as a general-purpose denoiser.
+
+2. Add a high-SNR guard metric to checkpoint selection. For example, require
+   the model not to degrade at 20 dB, 25 dB, or 30 dB.
+
+3. Use a composite validation metric that combines:
+   - enhanced SNR at 5 dB
+   - enhanced SNR at 10 dB
+   - enhanced SNR at 15 dB
+   - enhanced SNR at 20 dB
+   - degradation penalties at 25 dB and 30 dB
+
+4. Use a held-out identity baseline and reject checkpoints that are worse
+   than identity at high SNR.
+
+5. Retain a lower-SNR-only checkpoint if low-SNR denoising is the primary use
+   case. Do not assume that the 5-30 dB model is appropriate for all inputs.
+
+6. Add early stopping and repeat training with multiple seeds. The epoch 18
+   instability is not enough evidence to alter the architecture, but repeated
+   seeds are necessary to distinguish real instability from seed noise.
+
+7. Evaluate real noise and real ground-truth proxies:
+   - repeated captures
+   - known injected signals
+   - calibration/signal generator recordings
+   - colored noise
+   - narrowband interference
+   - constellation or symbol metrics
+
+8. Expand the test set beyond 36 held-out captures. Add source-separated test
+   metrics to separate the two radio/frequency domains.
+
+9. Consider training with a noise-SNR curriculum or oversampling high-SNR
+   examples. The current uniform synthetic range produced a model that mainly
+   improves low SNR and biases high-SNR samples.
+
+10. Add input clipping and magnitude checks. The network is free to alter
+    amplitude outside the original signed-int8 range, and quantization is
+    performed after output. This can compound high-SNR distortion.
+
+
+OVERALL ASSESSMENT
+------------------
+
+Data integrity: PASS
+Capture split isolation: PASS
+Training completion: PASS
+Checkpoint creation: PASS
+Low-SNR synthetic improvement: WEAK PASS
+High-SNR synthetic preservation: FAIL
+Real-world noise validation: NOT TESTED
+Generalization validation: NOT ESTABLISHED
+Deployment readiness: NOT READY

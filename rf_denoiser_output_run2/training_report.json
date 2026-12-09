@@ -1,0 +1,133 @@
+{
+  "task": "supervised complex-IQ denoising with synthetic additive noise",
+  "dataset": "/home/field/Documents/RF_DATASET_PREP",
+  "sample_rate_hz": 2000000,
+  "model": {
+    "input_channels": 2,
+    "hidden_channels": 48,
+    "dilations": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "kernel_size": 5,
+    "stem_kernel_size": 9,
+    "architecture": "dilated residual 1D convolutional IQ denoiser",
+    "output": "input minus estimated complex additive noise"
+  },
+  "devices": [
+    "xpu:0",
+    "xpu:1"
+  ],
+  "device_count": 2,
+  "hardware": [
+    {
+      "device": "xpu:0",
+      "type": "xpu",
+      "name": "Intel(R) Graphics [0xe223]",
+      "batch_shard": 32
+    },
+    {
+      "device": "xpu:1",
+      "type": "xpu",
+      "name": "Intel(R) Graphics [0xe223]",
+      "batch_shard": 32
+    }
+  ],
+  "parallel_strategy": "synchronous gradient averaging across per-device model replicas",
+  "global_batch_size": 64,
+  "per_device_batch_shards": [
+    32,
+    32
+  ],
+  "model_parameters": 117650,
+  "trainable_parameters": 117650,
+  "available_cuda_devices": 0,
+  "available_xpu_devices": 2,
+  "training_examples": 968,
+  "validation_examples": 144,
+  "test_examples": 288,
+  "train_capture_count": 121,
+  "validation_capture_count": 18,
+  "test_capture_count": 36,
+  "crop_samples": 4096,
+  "noise_snr_db": [
+    5.0,
+    30.0
+  ],
+  "normalization": "IQ signed-int8 values scaled by 1/128; no per-window gain normalization, preserving physical relative amplitude.",
+  "target_caveat": "The original captures are treated as clean references, but they may contain real-world receiver noise. The reported SNR gains measure synthetic AWGN removal, not verified field-noise suppression or signal fidelity under known ground truth.",
+  "selection_metric": "best validation enhanced SNR",
+  "best_validation_epoch": 25,
+  "best_validation_enhanced_snr_db": 12.033917326960022,
+  "test_metrics": {
+    "windows": 288,
+    "input_snr_db": 12.478882019190891,
+    "enhanced_snr_db": 12.55115382358408,
+    "snr_improvement_db": 0.07227180439318914,
+    "input_mse": 1.1835873389524447e-06,
+    "enhanced_mse": 1.1640540075556298e-06,
+    "identity_baseline_mse": 1.1835873389524447e-06,
+    "mse_reduction_fraction": 0.01650349809765896
+  },
+  "test_snr_bins": {
+    "5db": {
+      "target_snr_db": 5.0,
+      "actual_input_snr_db": 4.9997084604186535,
+      "enhanced_snr_db": 5.107783663799954,
+      "snr_improvement_db": 0.10807520338130061,
+      "input_mse": 6.78555817204243e-06,
+      "enhanced_mse": 6.618781703259123e-06,
+      "mse_reduction_fraction": 0.02457815032379388
+    },
+    "10db": {
+      "target_snr_db": 10.0,
+      "actual_input_snr_db": 9.990773714126865,
+      "enhanced_snr_db": 10.082559853569592,
+      "snr_improvement_db": 0.09178613944272662,
+      "input_mse": 2.0961549327896337e-06,
+      "enhanced_mse": 2.052318526087523e-06,
+      "mse_reduction_fraction": 0.020912770337911883
+    },
+    "15db": {
+      "target_snr_db": 15.0,
+      "actual_input_snr_db": 14.992905775144544,
+      "enhanced_snr_db": 15.032023639935908,
+      "snr_improvement_db": 0.03911786479136303,
+      "input_mse": 6.691817399466041e-07,
+      "enhanced_mse": 6.631813360197864e-07,
+      "mse_reduction_fraction": 0.008966777735591723
+    },
+    "20db": {
+      "target_snr_db": 20.0,
+      "actual_input_snr_db": 20.000468035376933,
+      "enhanced_snr_db": 19.88406165913648,
+      "snr_improvement_db": -0.11640637624045169,
+      "input_mse": 2.0745406301456467e-07,
+      "enhanced_mse": 2.1308976114495533e-07,
+      "mse_reduction_fraction": -0.02716600508323137
+    },
+    "25db": {
+      "target_snr_db": 25.0,
+      "actual_input_snr_db": 25.000255815513928,
+      "enhanced_snr_db": 24.405243500670444,
+      "snr_improvement_db": -0.5950123148434834,
+      "input_mse": 6.642119466783294e-08,
+      "enhanced_mse": 7.617420215587521e-08,
+      "mse_reduction_fraction": -0.14683577338252166
+    },
+    "30db": {
+      "target_snr_db": 30.0,
+      "actual_input_snr_db": 30.0010620217326,
+      "enhanced_snr_db": 28.18070189703384,
+      "snr_improvement_db": -1.8203601246987624,
+      "input_mse": 2.100412920135063e-08,
+      "enhanced_mse": 3.1940425218282243e-08,
+      "mse_reduction_fraction": -0.5206736214624111
+    }
+  },
+  "elapsed_seconds": 41.14451937700005,
+  "checkpoint": "/home/field/Documents/project analysis/rf_denoiser_output_run2/best_model.pt"
+}
