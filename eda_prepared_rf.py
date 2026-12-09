@@ -27,11 +27,26 @@ OUTPUT_FILES = {
     "capture_summary.csv",
     "example_summary.csv",
     "dataset_overview.png",
+    "dataset_scope_and_leakage.png",
+    "split_source_distribution.png",
+    "capture_distribution.png",
     "iq_distributions.png",
+    "iq_statistics_by_split.png",
+    "constellation_examples.png",
+    "iq_fft_examples.png",
+    "example_validation_iq_spectrogram.png",
     "example_train_iq_spectrogram.png",
     "example_test_iq_spectrogram.png",
+    "example_montage.png",
     "spectrogram_normalization.png",
     "mean_spectrogram_by_source.png",
+    "mean_spectrogram_by_split.png",
+    "spectrogram_profiles.png",
+    "spectrogram_difference_heatmaps.png",
+    "spectrogram_feature_distributions.png",
+    "augmentation_comparison.png",
+    "capture_metrics.png",
+    "feature_correlation.png",
 }
 REQUIRED_KEYS = {
     "spectrogram",
@@ -252,6 +267,7 @@ def summarize_dataset(root, manifest, max_examples, seed):
         if isinstance(item, dict) and "source_id" in item
     }
     plot_examples = {}
+    plot_example_seen = Counter()
     rng = np.random.default_rng(seed)
 
     split_dirs = [
@@ -494,23 +510,26 @@ def summarize_dataset(root, manifest, max_examples, seed):
                         )
                         if (
                             is_original[index]
-                            and actual_split in {"train", "test"}
-                            and actual_split not in plot_examples
-                            and rng.random() < 0.15
+                            and actual_split in {"train", "validation", "test"}
                         ):
-                            plot_examples[actual_split] = {
-                                "iq": (
-                                    iq[index].astype(np.float32)
-                                    if iq is not None
-                                    else None
-                                ),
-                                "spectrogram": example_spectrogram.astype(
-                                    np.float32
-                                ),
-                                "device": devices[index],
-                                "capture": capture_names[index],
-                                "source_id": int(source_ids[index]),
-                            }
+                            plot_example_seen[actual_split] += 1
+                            if (
+                                actual_split not in plot_examples
+                                or rng.integers(plot_example_seen[actual_split]) == 0
+                            ):
+                                plot_examples[actual_split] = {
+                                    "iq": (
+                                        iq[index].astype(np.float32)
+                                        if iq is not None
+                                        else None
+                                    ),
+                                    "spectrogram": example_spectrogram.astype(
+                                        np.float32
+                                    ),
+                                    "device": devices[index],
+                                    "capture": capture_names[index],
+                                    "source_id": int(source_ids[index]),
+                                }
             except (OSError, ValueError, KeyError) as exc:
                 shard_errors.append(
                     {"shard": relative_shard, "error": str(exc)}
@@ -616,219 +635,343 @@ def create_plots(output, manifest, result):
     split_groups = result["split_groups"]
     split_source_groups = result["split_source_groups"]
     augmentation_groups = result["augmentation_groups"]
-    examples = result["plot_examples"]
-    source_map = result["source_map"]
-
-    figure, axes = plt.subplots(2, 2, figsize=(13, 9))
-    splits = ("train", "validation", "test")
-    sources = sorted(source_map)
-    x = np.arange(len(splits))
-    width = 0.8 / max(1, len(sources))
-    for position, source_id in enumerate(sources):
-        counts = []
-        for split in splits:
-            counts.append(
-                sum(
-                    group["examples"]
-                    for (split_name, id_value, _, _), group
-                    in split_source_groups.items()
-                    if split_name == split and id_value == source_id
-                )
-            )
-        source = source_map[source_id]
-        axes[0, 0].bar(
-            x - 0.4 + width * (position + 0.5),
-            counts,
-            width,
-            label=(
-                f"{source.get('device')} "
-                f"{source.get('center_frequency_hz')} Hz"
-            ),
-        )
-    axes[0, 0].set_xticks(x, splits)
-    axes[0, 0].set_title("Prepared examples by split and source")
-    axes[0, 0].set_ylabel("Examples")
-    axes[0, 0].legend(fontsize="small")
-
-    rms_by_split = [
-        split_groups[split]["iq_rms"]
-        for split in splits
-        if split_groups[split]["iq_rms"]
-    ]
-    rms_labels = [
-        split for split in splits if split_groups[split]["iq_rms"]
-    ]
-    if rms_by_split:
-        axes[0, 1].boxplot(rms_by_split, tick_labels=rms_labels, showfliers=False)
-    axes[0, 1].set_title("IQ RMS by split")
-    axes[0, 1].set_ylabel("Normalized complex amplitude")
-
-    aug_labels = []
-    aug_values = []
-    for key, group in sorted(
-        augmentation_groups.items(), key=lambda item: (item[0][0], item[0][1])
-    ):
-        aug_labels.append(f"{key[0]}:{key[1]}")
-        aug_values.append(group["iq_rms"])
-    if aug_values:
-        axes[1, 0].boxplot(
-            aug_values,
-            tick_labels=aug_labels,
-            showfliers=False,
-        )
-        axes[1, 0].tick_params(axis="x", labelrotation=60)
-    axes[1, 0].set_title("IQ RMS by augmentation")
-    axes[1, 0].set_ylabel("Normalized complex amplitude")
-
-    for split, example in examples.items():
-        if example["iq"] is None:
-            continue
-        axes[1, 1].plot(
-            example["iq"][0, :512],
-            label=f"{split} {example['device']} I",
-        )
-        axes[1, 1].plot(
-            example["iq"][1, :512],
-            alpha=0.7,
-            linestyle="--",
-            label=f"{split} {example['device']} Q",
-        )
-    axes[1, 1].set_title("Example real/imaginary IQ traces")
-    axes[1, 1].set_xlabel("Sample")
-    axes[1, 1].legend(fontsize="small")
-    figure.tight_layout()
-    figure.savefig(output / "dataset_overview.png", dpi=150)
-    plt.close(figure)
-
-    iq_examples = [
-        (split, example)
-        for split, example in examples.items()
-        if example["iq"] is not None
-    ]
-    if iq_examples:
-        figure, axes = plt.subplots(1, 2, figsize=(12, 5))
-        for split, example in iq_examples:
-            i = example["iq"][0, ::16]
-            q = example["iq"][1, ::16]
-            axes[0].scatter(i, q, s=5, alpha=0.25, label=split)
-            axes[1].hist(
-                example["iq"].ravel(),
-                bins=100,
-                range=(-1.25, 1.25),
-                density=True,
-                histtype="step",
-                label=split,
-            )
-        axes[0].set_title("Example I/Q constellation samples")
-        axes[0].set_xlabel("I amplitude")
-        axes[0].set_ylabel("Q amplitude")
-        axes[0].legend()
-        axes[1].set_title("I/Q amplitude distribution")
-        axes[1].set_xlabel("Normalized component amplitude")
-        axes[1].set_ylabel("Density")
-        axes[1].legend()
-        figure.tight_layout()
-        figure.savefig(output / "iq_distributions.png", dpi=150)
-        plt.close(figure)
-
-    for split, example in examples.items():
-        if example["iq"] is None:
-            continue
-        figure, axes = plt.subplots(1, 2, figsize=(13, 5))
-        iq = example["iq"]
-        axes[0].plot(iq[0, :2048], label="I")
-        axes[0].plot(iq[1, :2048], label="Q", alpha=0.75)
-        axes[0].set_title(
-            f"{split} sample IQ: {example['device']} "
-            f"{example['capture']}"
-        )
-        axes[0].set_xlabel("Sample")
-        axes[0].set_ylabel("Amplitude")
-        axes[0].legend()
-        rate = float(manifest.get("sample_rate", 1.0))
-        hop_size = int(manifest.get("spectrogram", {}).get("hop_size", 1))
-        image = example["spectrogram"]
-        extent = [
-            -rate / 2 / 1e6,
-            rate / 2 / 1e6,
-            image.shape[0] * hop_size / rate,
-            0,
-        ]
-        plot = axes[1].imshow(
-            image,
-            aspect="auto",
-            origin="upper",
-            extent=extent,
-            cmap="magma",
-        )
-        axes[1].set_title("Stored normalized log-power STFT")
-        axes[1].set_xlabel("Frequency offset (MHz)")
-        axes[1].set_ylabel("Time (seconds)")
-        figure.colorbar(plot, ax=axes[1], label="Stored feature value")
-        figure.tight_layout()
-        figure.savefig(output / f"example_{split}_iq_spectrogram.png", dpi=150)
-        plt.close(figure)
-
-    figure, axes = plt.subplots(1, 2, figsize=(12, 4))
-    for split, group in split_groups.items():
-        if group["spec_mean_db"]:
-            axes[0].hist(
-                group["spec_mean_db"],
-                bins=40,
-                alpha=0.45,
-                label=split,
-            )
-        if group["spec_normalized_std"]:
-            axes[1].hist(
-                group["spec_normalized_std"],
-                bins=40,
-                alpha=0.45,
-                label=split,
-            )
-    axes[0].set_title("Pre-normalization spectrogram mean")
-    axes[0].set_xlabel("dB")
-    axes[1].set_title("Per-example normalized spectrogram std")
-    axes[1].set_xlabel("Standard deviations")
-    for axis in axes:
-        axis.legend()
-    figure.tight_layout()
-    figure.savefig(output / "spectrogram_normalization.png", dpi=150)
-    plt.close(figure)
-
     source_groups = result["source_groups"]
-    populated_sources = [
-        (key, group)
-        for key, group in sorted(source_groups.items())
-        if group["spectrogram_sum"] is not None
+    examples = result["plot_examples"]
+    rows = result["example_rows"]
+    source_map = result["source_map"]
+    splits = ("train", "validation", "test")
+    rate = float(manifest.get("sample_rate", 1.0))
+
+    def save_close(name):
+        plt.tight_layout()
+        plt.gcf().savefig(output / name, dpi=180, bbox_inches="tight")
+        plt.close("all")
+
+    # Scope and balance
+    fig, axes = plt.subplots(2, 2, figsize=(15, 10))
+    split_counts = [split_groups[s]["examples"] for s in splits if s in split_groups]
+    labels = [s for s in splits if s in split_groups]
+    axes[0, 0].bar(labels, split_counts, color=["#4C78A8", "#F2CF5B", "#E45756"])
+    axes[0, 0].set_title("Prepared examples by split")
+    axes[0, 0].set_ylabel("Examples")
+    axes[0, 0].bar_label(axes[0, 0].containers[0])
+
+    source_ids = sorted(source_map) or sorted({k[0] for k in source_groups})
+    matrix = np.zeros((len(source_ids), len(labels)), dtype=float)
+    source_labels = []
+    for i, source_id in enumerate(source_ids):
+        info = source_map.get(source_id, {})
+        source_labels.append(f"{info.get('device', 'source')}\\n{info.get('center_frequency_hz', '')}")
+        for j, split in enumerate(labels):
+            matrix[i, j] = sum(
+                g["examples"] for (s, sid, _, _), g in split_source_groups.items()
+                if s == split and sid == source_id
+            )
+    im = axes[0, 1].imshow(matrix, aspect="auto", cmap="Blues")
+    axes[0, 1].set_xticks(range(len(labels)), labels)
+    axes[0, 1].set_yticks(range(len(source_labels)), source_labels)
+    axes[0, 1].set_title("Examples by split and source")
+    fig.colorbar(im, ax=axes[0, 1], label="Examples")
+    for i in range(matrix.shape[0]):
+        for j in range(matrix.shape[1]):
+            axes[0, 1].text(j, i, f"{int(matrix[i,j])}", ha="center", va="center")
+
+    seen = result["examples_seen_by_split"]
+    axes[1, 0].bar(list(seen), [seen[s] for s in seen])
+    axes[1, 0].set_title("Examples seen while scanning")
+    axes[1, 0].set_ylabel("Examples")
+
+    capture_counts = Counter((r["split"], r["capture"]) for r in rows)
+    split_capture_counts = Counter(s for s, _ in capture_counts)
+    axes[1, 1].bar(list(split_capture_counts), [split_capture_counts[s] for s in split_capture_counts])
+    axes[1, 1].set_title("Analyzed captures represented")
+    axes[1, 1].set_ylabel("Unique captures")
+    save_close("dataset_overview.png")
+
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+    splits_original = [split_groups[s]["original_examples"] for s in labels]
+    splits_aug = [split_groups[s]["augmented_examples"] for s in labels]
+    x = np.arange(len(labels))
+    axes[0].bar(x, splits_original, label="Original")
+    axes[0].bar(x, splits_aug, bottom=splits_original, label="Augmented")
+    axes[0].set_xticks(x, labels)
+    axes[0].set_title("Original and augmented examples")
+    axes[0].set_ylabel("Examples")
+    axes[0].legend()
+    leakage = result["split_leakage"]
+    clean_capture_count = len(result["captures_to_splits"]) - len(leakage)
+    axes[1].bar(["Cross-split captures", "Clean captures"],
+                [len(leakage), max(0, clean_capture_count)],
+                color=["#E45756", "#4C78A8"])
+    axes[1].set_title("Capture leakage audit")
+    axes[1].set_ylabel("Capture/split combinations")
+    save_close("dataset_scope_and_leakage.png")
+
+    fig, ax = plt.subplots(figsize=(12, 7))
+    width = 0.8 / max(1, len(source_ids))
+    x = np.arange(len(labels))
+    for p, source_id in enumerate(source_ids):
+        counts = [sum(g["examples"] for (s, sid, _, _), g in split_source_groups.items()
+                      if s == split and sid == source_id) for split in labels]
+        info = source_map.get(source_id, {})
+        ax.bar(x - 0.4 + width * (p + 0.5), counts, width,
+               label=f"{info.get('device', source_id)} | {info.get('center_frequency_hz', '')} Hz")
+    ax.set_xticks(x, labels)
+    ax.set_ylabel("Examples")
+    ax.set_title("Split/source class balance")
+    ax.legend(fontsize="small")
+    save_close("split_source_distribution.png")
+
+    # Capture-level distributions
+    capture_rows = list(result["capture_summaries"].values())
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+    for split in labels:
+        rms = [
+            float(np.mean(r["iq_rms"]))
+            for r in capture_rows
+            if r["split"] == split and r["iq_rms"]
+        ]
+        spec = [
+            float(np.mean(r["spectrogram_mean_db"]))
+            for r in capture_rows
+            if r["split"] == split and r["spectrogram_mean_db"]
+        ]
+        if rms: axes[0,0].hist(rms, bins=30, alpha=.5, label=split)
+        if spec: axes[0,1].hist(spec, bins=30, alpha=.5, label=split)
+    axes[0,0].set_title("Capture mean IQ RMS")
+    axes[0,0].set_xlabel("Normalized amplitude")
+    axes[0,1].set_title("Capture mean pre-normalization dB")
+    axes[0,1].set_xlabel("dB")
+    split_capture_examples = Counter(r["split"] for r in capture_rows)
+    axes[1,0].bar(split_capture_examples.keys(), split_capture_examples.values())
+    axes[1,0].set_title("Capture rows by split")
+    axes[1,0].set_ylabel("Captures")
+    window_counts = Counter(r["split"] for r in rows)
+    axes[1,1].pie([window_counts[s] for s in labels], labels=labels, autopct="%1.1f%%")
+    axes[1,1].set_title("Analyzed example share")
+    for axis in axes[:1, :].flat: axis.legend()
+    save_close("capture_distribution.png")
+
+    # IQ statistics and distributions
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+    for split in labels:
+        vals = split_groups[split]["iq_rms"]
+        if vals: axes[0,0].hist(vals, bins=50, density=True, alpha=.45, label=split)
+        vals = split_groups[split]["iq_mean_i"]
+        if vals: axes[0,1].hist(vals, bins=50, density=True, alpha=.45, label=split)
+        vals = split_groups[split]["iq_std_i"]
+        if vals: axes[1,0].hist(vals, bins=50, density=True, alpha=.45, label=split)
+        vals = split_groups[split]["iq_peak"]
+        if vals: axes[1,1].hist(vals, bins=50, density=True, alpha=.45, label=split)
+    axes[0,0].set_title("IQ RMS density")
+    axes[0,1].set_title("I-channel mean density")
+    axes[1,0].set_title("I-channel standard deviation")
+    axes[1,1].set_title("Peak I/Q amplitude")
+    for axis in axes.flat:
+        axis.legend(fontsize="small")
+        axis.set_xlabel("Amplitude")
+        axis.set_ylabel("Density")
+    save_close("iq_distributions.png")
+
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+    metrics = [
+        ("iq_rms", "IQ RMS"),
+        ("iq_mean_i", "I mean"),
+        ("iq_std_i", "I standard deviation"),
+        ("iq_clip_fraction", "Clipped sample fraction"),
     ]
+    for axis, (key, title) in zip(axes.flat, metrics):
+        values = [split_groups[s][key] for s in labels if split_groups[s][key]]
+        names = [s for s in labels if split_groups[s][key]]
+        if values: axis.boxplot(values, tick_labels=names, showfliers=False)
+        axis.set_title(title)
+    save_close("iq_statistics_by_split.png")
+
+    iq_examples = [(s,e) for s,e in examples.items() if e["iq"] is not None]
+    if iq_examples:
+        fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+        for split, example in iq_examples:
+            iq = example["iq"]
+            axes[0].scatter(iq[0, ::32], iq[1, ::32], s=5, alpha=.25, label=split)
+            axes[1].hist(iq.ravel(), bins=120, range=(-1.25,1.25), density=True,
+                         histtype="step", label=split)
+        axes[0].set_title("Example I/Q constellation")
+        axes[0].set_xlabel("I"); axes[0].set_ylabel("Q"); axes[0].legend()
+        axes[1].set_title("I/Q component amplitude")
+        axes[1].set_xlabel("Amplitude"); axes[1].set_ylabel("Density"); axes[1].legend()
+        save_close("constellation_examples.png")
+
+        fig, axes = plt.subplots(1, len(iq_examples), figsize=(6*len(iq_examples), 4),
+                                 squeeze=False)
+        for axis, (split, example) in zip(axes[0], iq_examples):
+            iq = example["iq"]
+            complex_iq = iq[0].astype(float) + 1j*iq[1].astype(float)
+            spectrum = np.fft.fftshift(np.abs(np.fft.fft(complex_iq))**2)
+            bins = np.fft.fftshift(np.fft.fftfreq(complex_iq.size, d=1/rate))
+            axis.plot(bins/1e6, 10*np.log10(spectrum + np.finfo(float).eps))
+            axis.set_title(f"{split}: Welch-style FFT magnitude")
+            axis.set_xlabel("Frequency offset (MHz)")
+            axis.set_ylabel("Power (dB, relative)")
+        save_close("iq_fft_examples.png")
+
+    # Individual split examples
+    for split, example in examples.items():
+        if example["iq"] is None: continue
+        fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+        iq = example["iq"]
+        axes[0].plot(iq[0,:2048], label="I")
+        axes[0].plot(iq[1,:2048], label="Q", alpha=.75)
+        axes[0].set_title(f"{split} IQ trace: {example['device']} / {example['capture']}")
+        axes[0].set_xlabel("Sample"); axes[0].set_ylabel("Amplitude"); axes[0].legend()
+        hop = int(manifest.get("spectrogram", {}).get("hop_size", 1))
+        image = example["spectrogram"]
+        extent=[-rate/2/1e6, rate/2/1e6, image.shape[0]*hop/rate, 0]
+        im=axes[1].imshow(image, aspect="auto", origin="upper", extent=extent, cmap="magma")
+        axes[1].set_title("Stored normalized log-power STFT")
+        axes[1].set_xlabel("Frequency offset (MHz)"); axes[1].set_ylabel("Time (seconds)")
+        fig.colorbar(im, ax=axes[1], label="Feature value")
+        save_close(f"example_{split}_iq_spectrogram.png")
+
+    # Spectrogram normalization and distribution
+    fig, axes = plt.subplots(2, 2, figsize=(14,9))
+    for split in labels:
+        g=split_groups[split]
+        if g["spec_mean_db"]: axes[0,0].hist(g["spec_mean_db"], bins=50, density=True, alpha=.45, label=split)
+        if g["spec_std_db"]: axes[0,1].hist(g["spec_std_db"], bins=50, density=True, alpha=.45, label=split)
+        if g["spec_normalized_mean"]: axes[1,0].hist(g["spec_normalized_mean"], bins=50, density=True, alpha=.45, label=split)
+        if g["spec_normalized_std"]: axes[1,1].hist(g["spec_normalized_std"], bins=50, density=True, alpha=.45, label=split)
+    for ax,title,xlabel in zip(axes.flat,
+        ("Pre-normalization mean","Pre-normalization standard deviation",
+         "Stored normalized mean","Stored normalized standard deviation"),
+        ("dB","dB","Feature value","Feature value")):
+        ax.set_title(title); ax.set_xlabel(xlabel); ax.legend(fontsize="small")
+    save_close("spectrogram_normalization.png")
+
+    populated_sources=[(k,g) for k,g in sorted(source_groups.items()) if g["spectrogram_sum"] is not None]
     if populated_sources:
-        figure, axes = plt.subplots(
-            len(populated_sources),
-            1,
-            figsize=(12, 4 * len(populated_sources)),
-            squeeze=False,
-        )
-        for axis, (key, group) in zip(axes[:, 0], populated_sources):
-            source_id, frequency, device = key
-            average = group["spectrogram_sum"] / max(
-                group["spectrogram_count"], 1
-            )
-            image = axis.imshow(
-                average,
-                aspect="auto",
-                origin="upper",
-                cmap="magma",
-            )
-            axis.set_title(
-                f"Mean normalized log-power STFT: {device}, "
-                f"{frequency / 1e6:g} MHz"
-            )
-            axis.set_xlabel("Frequency bin")
-            axis.set_ylabel("Time frame")
-            figure.colorbar(image, ax=axis, label="Normalized feature")
-        figure.tight_layout()
-        figure.savefig(output / "mean_spectrogram_by_source.png", dpi=150)
-        plt.close(figure)
+        fig,axes=plt.subplots(len(populated_sources),1,figsize=(13,4*len(populated_sources)),squeeze=False)
+        for ax,(key,g) in zip(axes[:,0],populated_sources):
+            sid,freq,device=key
+            avg=g["spectrogram_sum"]/max(g["spectrogram_count"],1)
+            im=ax.imshow(avg,aspect="auto",origin="upper",cmap="magma")
+            ax.set_title(f"Mean STFT: {device} / {freq/1e6:g} MHz")
+            ax.set_xlabel("Frequency bin"); ax.set_ylabel("Time frame")
+            fig.colorbar(im,ax=ax,label="Mean normalized feature")
+        save_close("mean_spectrogram_by_source.png")
+
+    populated_splits=[(s,g) for s,g in split_groups.items() if g["spectrogram_sum"] is not None]
+    if populated_splits:
+        fig,axes=plt.subplots(len(populated_splits),1,figsize=(13,4*len(populated_splits)),squeeze=False)
+        for ax,(split,g) in zip(axes[:,0],populated_splits):
+            avg=g["spectrogram_sum"]/max(g["spectrogram_count"],1)
+            im=ax.imshow(avg,aspect="auto",origin="upper",cmap="magma")
+            ax.set_title(f"Mean STFT by split: {split}")
+            ax.set_xlabel("Frequency bin"); ax.set_ylabel("Time frame")
+            fig.colorbar(im,ax=ax,label="Mean normalized feature")
+        save_close("mean_spectrogram_by_split.png")
+
+        fig,axes=plt.subplots(1,2,figsize=(14,5))
+        for split,g in populated_splits:
+            avg=g["spectrogram_sum"]/max(g["spectrogram_count"],1)
+            axes[0].plot(avg.mean(axis=1),label=split)
+            axes[1].plot(avg.mean(axis=0),label=split)
+        axes[0].set_title("Mean feature vs time frame"); axes[0].set_xlabel("Time frame"); axes[0].set_ylabel("Mean value")
+        axes[1].set_title("Mean feature vs frequency bin"); axes[1].set_xlabel("Frequency bin"); axes[1].set_ylabel("Mean value")
+        for ax in axes: ax.legend()
+        save_close("spectrogram_profiles.png")
+
+    if len(populated_splits)>=2:
+        means={s:g["spectrogram_sum"]/max(g["spectrogram_count"],1) for s,g in populated_splits}
+        names=list(means)
+        count=min(6,len(names)*(len(names)-1)//2)
+        fig,axes=plt.subplots(1,count,figsize=(5*count,4),squeeze=False)
+        pos=0
+        for i,a in enumerate(names):
+            for b in names[i+1:]:
+                if pos>=count: break
+                diff=means[a]-means[b]
+                im=axes[0,pos].imshow(diff,aspect="auto",origin="upper",cmap="RdBu_r",
+                                       vmin=-np.nanpercentile(abs(diff),98),vmax=np.nanpercentile(abs(diff),98))
+                axes[0,pos].set_title(f"{a} minus {b}")
+                axes[0,pos].set_xlabel("Frequency bin"); axes[0,pos].set_ylabel("Time frame")
+                fig.colorbar(im,ax=axes[0,pos])
+                pos+=1
+        save_close("spectrogram_difference_heatmaps.png")
+
+    fig,axes=plt.subplots(2,2,figsize=(14,9))
+    for split in labels:
+        g=split_groups[split]
+        if g["spec_min"]: axes[0,0].hist(g["spec_min"],bins=50,alpha=.45,density=True,label=split)
+        if g["spec_max"]: axes[0,1].hist(g["spec_max"],bins=50,alpha=.45,density=True,label=split)
+        if g["spec_finite_fraction"]: axes[1,0].hist(g["spec_finite_fraction"],bins=30,alpha=.45,density=True,label=split)
+        if g["iq_clip_fraction"]: axes[1,1].hist(g["iq_clip_fraction"],bins=30,alpha=.45,density=True,label=split)
+    for ax,title,xlabel in zip(axes.flat,
+        ("Normalized spectrogram minima","Normalized spectrogram maxima",
+         "Spectrogram finite fraction","IQ clipping fraction"),
+        ("Value","Value","Fraction","Fraction")):
+        ax.set_title(title); ax.set_xlabel(xlabel); ax.legend(fontsize="small")
+    save_close("spectrogram_feature_distributions.png")
+
+    fig,axes=plt.subplots(1,2,figsize=(14,5))
+    aug_keys=sorted(augmentation_groups)
+    aug_labels=[f"{k[0]}:{k[1]}" for k in aug_keys]
+    aug_rms=[augmentation_groups[k]["iq_rms"] for k in aug_keys]
+    if aug_rms: axes[0].boxplot(aug_rms,tick_labels=aug_labels,showfliers=False)
+    axes[0].tick_params(axis="x",labelrotation=55); axes[0].set_title("IQ RMS by augmentation")
+    aug_counts=[augmentation_groups[k]["examples"] for k in aug_keys]
+    axes[1].bar(range(len(aug_labels)),aug_counts)
+    axes[1].set_xticks(range(len(aug_labels)),aug_labels,rotation=55,ha="right")
+    axes[1].set_title("Example count by augmentation"); axes[1].set_ylabel("Examples")
+    save_close("augmentation_comparison.png")
+
+    if rows:
+        numeric_fields=["source_id","center_frequency_hz","window_start_sample","iq_rms",
+                        "spectrogram_mean_db","spectrogram_std_db","spectrogram_finite_fraction",
+                        "spectrogram_min","spectrogram_max"]
+        data=np.array([[r[k] for k in numeric_fields] for r in rows],dtype=float)
+        finite=np.isfinite(data)
+        matrix=np.zeros((len(numeric_fields),len(numeric_fields)))
+        for i in range(len(numeric_fields)):
+            for j in range(len(numeric_fields)):
+                valid=finite[:,i]&finite[:,j]
+                if np.count_nonzero(valid)>2:
+                    with np.errstate(invalid="ignore", divide="ignore"):
+                        matrix[i,j]=np.corrcoef(
+                            data[valid,i], data[valid,j]
+                        )[0,1]
+                else: matrix[i,j]=np.nan
+        fig,ax=plt.subplots(figsize=(11,9))
+        im=ax.imshow(matrix,aspect="auto",cmap="coolwarm",vmin=-1,vmax=1)
+        ax.set_xticks(range(len(numeric_fields)),numeric_fields,rotation=55,ha="right")
+        ax.set_yticks(range(len(numeric_fields)),numeric_fields)
+        ax.set_title("Example-level feature correlations")
+        fig.colorbar(im,ax=ax,label="Pearson r")
+        save_close("feature_correlation.png")
+
+        fig,axes=plt.subplots(2,2,figsize=(14,9))
+        for ax,field,title in zip(axes.flat,
+            ("iq_rms","spectrogram_mean_db","spectrogram_std_db","window_start_sample"),
+            ("IQ RMS by capture","Pre-normalization dB mean","Pre-normalization dB std","Window start offset")):
+            by_split={s:[r[field] for r in rows if r["split"]==s and r[field] is not None] for s in labels}
+            vals=[v for s,v in by_split.items() if v]
+            names=[s for s,v in by_split.items() if v]
+            if vals: ax.boxplot(vals,tick_labels=names,showfliers=False)
+            ax.set_title(title)
+        save_close("capture_metrics.png")
+
+    # Multi-example spectrogram montage
+    montage_rows=[r for r in rows if r["split"]=="train"][:12]
+    populated=[]
+    for split,example in examples.items():
+        if example["spectrogram"] is not None:
+            populated.append((split,example))
+    if populated:
+        fig,axes=plt.subplots(1,len(populated),figsize=(5*len(populated),4),squeeze=False)
+        for ax,(split,example) in zip(axes[0],populated):
+            im=ax.imshow(example["spectrogram"],aspect="auto",origin="upper",cmap="magma")
+            ax.set_title(f"{split} example"); ax.set_xlabel("Frequency bin"); ax.set_ylabel("Time frame")
+            fig.colorbar(im,ax=ax)
+        save_close("example_montage.png")
 
 
 def main():

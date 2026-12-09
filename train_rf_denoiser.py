@@ -76,7 +76,15 @@ def parse_args():
         ),
     )
     parser.add_argument("--epochs", type=int, default=25)
-    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=None,
+        help=(
+            "Global batch size split across accelerators (default: 64 for "
+            "2+ accelerators, 32 otherwise)."
+        ),
+    )
     parser.add_argument("--crop-samples", type=int, default=4096)
     parser.add_argument("--learning-rate", type=float, default=2e-4)
     parser.add_argument(
@@ -184,6 +192,17 @@ def choose_devices(torch, requested):
         "fall back to CPU; install a GPU-enabled PyTorch build or explicitly "
         "pass --device cpu."
     )
+
+
+def synchronize_devices(torch, devices):
+    for device in devices:
+        try:
+            if device.type == "xpu":
+                torch.xpu.synchronize(device)
+            elif device.type == "cuda":
+                torch.cuda.synchronize(device)
+        except (AttributeError, RuntimeError):
+            pass
 
 
 def build_model(torch, nn, config=MODEL_CONFIG):
@@ -383,6 +402,73 @@ def evaluate_model(
     }
 
 
+def evaluate_fixed_snr_bins(
+    torch,
+    model,
+    windows,
+    crop_samples,
+    batch_size,
+    seed,
+    device,
+):
+    rng = np.random.default_rng(seed)
+    model.eval()
+    snr_bins = (5.0, 10.0, 15.0, 20.0, 25.0, 30.0)
+    results = {}
+    with torch.inference_mode():
+        for snr_db in snr_bins:
+            signal_power_sum = 0.0
+            noise_power_sum = 0.0
+            residual_power_sum = 0.0
+            sample_count = 0
+            for start in range(0, len(windows), batch_size):
+                indices = np.arange(start, min(start + batch_size, len(windows)))
+                clean_np = crop_windows(windows, indices, crop_samples, rng)
+                signal_power = np.maximum(
+                    np.mean(clean_np**2, axis=2, dtype=np.float64).sum(axis=1),
+                    1e-12,
+                )
+                noise_power = signal_power / np.power(10.0, snr_db / 10.0)
+                channel_std = np.sqrt(noise_power / 2.0).astype(np.float32)
+                noise_np = rng.normal(size=clean_np.shape).astype(np.float32)
+                noise_np *= channel_std[:, None, None]
+                noisy_np = clean_np + noise_np
+                clean = torch.from_numpy(clean_np).to(device)
+                noisy = torch.from_numpy(noisy_np).to(device)
+                enhanced = model(noisy)
+                signal_power_sum += float(torch.sum(clean**2).item())
+                noise_power_sum += float(torch.sum((noisy - clean) ** 2).item())
+                residual_power_sum += float(
+                    torch.sum((enhanced - clean) ** 2).item()
+                )
+                sample_count += clean.numel()
+            input_mse = noise_power_sum / sample_count
+            enhanced_mse = residual_power_sum / sample_count
+            average_signal_power = signal_power_sum / sample_count
+            input_snr = 10.0 * math.log10(
+                max(average_signal_power, 1e-20) /
+                max(input_mse, 1e-20)
+            )
+            enhanced_snr = 10.0 * math.log10(
+                max(average_signal_power, 1e-20) /
+                max(enhanced_mse, 1e-20)
+            )
+            results[f"{int(snr_db)}db"] = {
+                "target_snr_db": float(snr_db),
+                "actual_input_snr_db": input_snr,
+                "enhanced_snr_db": enhanced_snr,
+                "snr_improvement_db": enhanced_snr - input_snr,
+                "input_mse": input_mse,
+                "enhanced_mse": enhanced_mse,
+                "mse_reduction_fraction": (
+                    (input_mse - enhanced_mse) / input_mse
+                    if input_mse > 0
+                    else 0.0
+                ),
+            }
+    return results
+
+
 def optimizer_step_multi_device(
     torch,
     nn,
@@ -434,6 +520,16 @@ def optimizer_step_multi_device(
         torch.nn.utils.clip_grad_norm_(parameters, max_norm=1.0)
         optimizer.step()
 
+    primary_device = next(primary_model.parameters()).device
+    primary_state = {
+        key: value.detach().to(primary_device)
+        for key, value in primary_model.state_dict().items()
+    }
+    for model, _, _ in active[1:]:
+        model_state = model.state_dict()
+        for key, value in model_state.items():
+            value.copy_(primary_state[key].to(value.device))
+
     return weighted_loss / total_examples, primary_model
 
 
@@ -484,8 +580,15 @@ def train(args, torch, nn, devices):
         raise SystemExit(
             f"Output directory is not empty: {output}. Choose a new directory."
         )
-    if args.epochs < 1 or args.batch_size < 1 or args.crop_samples < 1:
-        raise SystemExit("--epochs, --batch-size, and --crop-samples must be positive.")
+    if args.epochs < 1 or args.crop_samples < 1:
+        raise SystemExit("--epochs and --crop-samples must be positive.")
+    if args.batch_size is not None and args.batch_size < 1:
+        raise SystemExit("--batch-size must be positive.")
+    effective_batch_size = (
+        args.batch_size
+        if args.batch_size is not None
+        else (64 if len(devices) >= 2 else 32)
+    )
     for name, value in (
         ("--max-train-examples", args.max_train_examples),
         ("--max-validation-examples", args.max_validation_examples),
@@ -577,27 +680,76 @@ def train(args, torch, nn, devices):
         )
         for model in models
     ]
+    parameter_count = sum(
+        parameter.numel() for parameter in models[0].parameters()
+    )
+    trainable_parameter_count = sum(
+        parameter.numel()
+        for parameter in models[0].parameters()
+        if parameter.requires_grad
+    )
+    hardware_details = []
+    for device in devices:
+        detail = {"device": str(device), "type": device.type}
+        try:
+            if device.type == "xpu":
+                detail["name"] = torch.xpu.get_device_name(device.index)
+            elif device.type == "cuda":
+                detail["name"] = torch.cuda.get_device_name(device.index)
+            else:
+                detail["name"] = "CPU"
+        except (AttributeError, RuntimeError):
+            detail["name"] = "Unknown"
+        detail["batch_shard"] = (
+            effective_batch_size // len(devices)
+            if effective_batch_size % len(devices) == 0
+            else effective_batch_size // len(devices)
+        )
+        hardware_details.append(detail)
+    print(
+        "Hardware summary:",
+        flush=True,
+    )
+    for detail in hardware_details:
+        print(
+            f"  {detail['device']}: {detail['name']}; "
+            f"batch shard={detail['batch_shard']}",
+            flush=True,
+        )
+    print(
+        f"Model: {parameter_count:,} parameters "
+        f"({trainable_parameter_count:,} trainable); "
+        f"effective global batch={effective_batch_size}",
+        flush=True,
+    )
     rng = np.random.default_rng(args.seed)
     history = []
     best_validation_snr = -math.inf
+    best_epoch = None
     best_state = None
     started = time.monotonic()
 
     print(
         f"Training {len(train_windows)} clean windows across "
         f"{len(devices)} device(s): {', '.join(map(str, devices))}; "
-        f"epochs={args.epochs}, batch={args.batch_size}, "
+        f"epochs={args.epochs}, global batch={effective_batch_size}, "
         f"crop={args.crop_samples} samples.",
         flush=True,
     )
     for epoch in range(1, args.epochs + 1):
+        epoch_started = time.monotonic()
         for model in models:
             model.train()
         permutation = rng.permutation(len(train_windows))
         loss_sum = 0.0
         examples_seen = 0
-        for start in range(0, len(permutation), args.batch_size):
-            indices = permutation[start : start + args.batch_size]
+        batch_count = math.ceil(len(permutation) / effective_batch_size)
+        for batch_number, start in enumerate(
+            range(0, len(permutation), effective_batch_size),
+            start=1,
+        ):
+            indices = permutation[start : start + effective_batch_size]
+            batch_started = time.monotonic()
             clean_np = crop_windows(
                 train_windows,
                 indices,
@@ -617,15 +769,27 @@ def train(args, torch, nn, devices):
                 noisy_np,
                 clean_np,
             )
+            synchronize_devices(torch, devices)
             loss_sum += batch_loss * len(indices)
             examples_seen += len(indices)
+            batch_seconds = time.monotonic() - batch_started
+            if batch_number == 1 or batch_number % 10 == 0 or batch_number == batch_count:
+                throughput = len(indices) / max(batch_seconds, 1e-9)
+                print(
+                    f"  Epoch {epoch:02d} batch {batch_number:02d}/{batch_count}: "
+                    f"{len(indices)} examples, "
+                    f"batch MSE={batch_loss:.6g}, "
+                    f"{throughput:.1f} examples/s",
+                    flush=True,
+                )
 
+        synchronize_devices(torch, devices)
         validation = evaluate_model(
             torch,
             models[0],
             validation_windows,
             args.crop_samples,
-            args.batch_size,
+            effective_batch_size,
             args.noise_snr_db,
             args.seed + 10_000,
             devices[0],
@@ -639,14 +803,21 @@ def train(args, torch, nn, devices):
             "validation_mse": validation["enhanced_mse"],
         }
         history.append(row)
+        epoch_seconds = time.monotonic() - epoch_started
+        epoch_throughput = examples_seen / max(epoch_seconds, 1e-9)
         print(
             f"Epoch {epoch:02d}/{args.epochs}: "
             f"train MSE={row['train_mse']:.6g}, "
-            f"validation SNR gain={row['validation_snr_improvement_db']:.3f} dB",
+            f"validation input SNR={row['validation_input_snr_db']:.3f} dB, "
+            f"enhanced SNR={row['validation_enhanced_snr_db']:.3f} dB, "
+            f"SNR gain={row['validation_snr_improvement_db']:.3f} dB, "
+            f"validation MSE={row['validation_mse']:.6g}, "
+            f"{epoch_seconds:.2f} s, {epoch_throughput:.1f} examples/s",
             flush=True,
         )
         if validation["enhanced_snr_db"] > best_validation_snr:
             best_validation_snr = validation["enhanced_snr_db"]
+            best_epoch = epoch
             best_state = {
                 key: value.detach().cpu().clone()
                 for key, value in models[0].state_dict().items()
@@ -656,14 +827,24 @@ def train(args, torch, nn, devices):
         raise RuntimeError("Training did not produce a best validation checkpoint.")
     models[0].load_state_dict(best_state)
     models[0].to(devices[0])
+    synchronize_devices(torch, devices)
     test_metrics = evaluate_model(
         torch,
         models[0],
         test_windows,
         args.crop_samples,
-        args.batch_size,
+        effective_batch_size,
         args.noise_snr_db,
         args.seed + 20_000,
+        devices[0],
+    )
+    test_snr_bins = evaluate_fixed_snr_bins(
+        torch,
+        models[0],
+        test_windows,
+        args.crop_samples,
+        effective_batch_size,
+        args.seed + 30_000,
         devices[0],
     )
     report = {
@@ -673,11 +854,22 @@ def train(args, torch, nn, devices):
         "model": MODEL_CONFIG,
         "devices": [str(device) for device in devices],
         "device_count": len(devices),
+        "hardware": hardware_details,
         "parallel_strategy": (
             "synchronous gradient averaging across per-device model replicas"
             if len(devices) > 1
             else "single-device training"
         ),
+        "global_batch_size": effective_batch_size,
+        "per_device_batch_shards": [
+            len(indices)
+            for indices in np.array_split(
+                np.arange(effective_batch_size),
+                len(devices),
+            )
+        ],
+        "model_parameters": parameter_count,
+        "trainable_parameters": trainable_parameter_count,
         "available_cuda_devices": (
             torch.cuda.device_count() if torch.cuda.is_available() else 0
         ),
@@ -705,8 +897,22 @@ def train(args, torch, nn, devices):
             "suppression or signal fidelity under known ground truth."
         ),
         "selection_metric": "best validation enhanced SNR",
+        "best_validation_epoch": best_epoch,
         "best_validation_enhanced_snr_db": best_validation_snr,
-        "test_metrics": test_metrics,
+        "test_metrics": {
+            **test_metrics,
+            "identity_baseline_mse": test_metrics["input_mse"],
+            "mse_reduction_fraction": (
+                (
+                    test_metrics["input_mse"]
+                    - test_metrics["enhanced_mse"]
+                )
+                / test_metrics["input_mse"]
+                if test_metrics["input_mse"] > 0
+                else 0.0
+            ),
+        },
+        "test_snr_bins": test_snr_bins,
         "elapsed_seconds": time.monotonic() - started,
     }
     save_training_results(
@@ -722,6 +928,21 @@ def train(args, torch, nn, devices):
         f"Held-out synthetic test SNR improvement: "
         f"{test_metrics['snr_improvement_db']:.3f} dB"
     )
+    print(
+        f"Test MSE: input={test_metrics['input_mse']:.6g}, "
+        f"enhanced={test_metrics['enhanced_mse']:.6g}",
+        flush=True,
+    )
+    print("Test SNR-bin results:", flush=True)
+    for metrics in test_snr_bins.values():
+        print(
+            f"  {metrics['target_snr_db']:4.0f} dB target: "
+            f"input={metrics['actual_input_snr_db']:.3f} dB, "
+            f"enhanced={metrics['enhanced_snr_db']:.3f} dB, "
+            f"gain={metrics['snr_improvement_db']:+.3f} dB, "
+            f"MSE reduction={100.0 * metrics['mse_reduction_fraction']:.2f}%",
+            flush=True,
+        )
 
 
 def denoise_raw_file(args, torch, nn, device):
