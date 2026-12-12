@@ -1,0 +1,320 @@
+EDA ANALYSIS: PREPARED RF DATASET
+================================
+
+Scope
+-----
+This review uses the saved files in rf_prepared_eda/:
+  - eda_report.json
+  - capture_summary.csv
+  - example_summary.csv
+  - the generated PNG figures
+
+The prepared IQ shards were not available for this review. Therefore, the
+analysis can verify what the saved report and per-example/per-capture tables
+show, but it cannot independently recompute the spectrograms, inspect raw
+waveforms, confirm metadata against original recordings, or verify the
+physical cause of any signal-level change.
+
+Executive summary
+-----------------
+The prepared dataset contains 175 captures and 3,336 examples in total:
+2,904 training, 144 validation, and 288 test examples. Of the 3,336 examples,
+1,400 are original windows and 1,936 are training-only augmented variants.
+There is a clean capture-level split according to the saved report: all 105
+manifest shards are present, there are no read or schema errors, example
+counts match the manifest, and no capture appears across multiple splits.
+
+The two source classes are nearly balanced by capture count and by original
+window count. However, each source is uniquely paired with one device and one
+center frequency: HackRF_1 is always recorded at 14.2 MHz and HackRF_2 at
+146.685 MHz. Device and frequency effects are therefore confounded. This
+dataset can support descriptive comparisons of the two recorded sources,
+but cannot isolate a device effect from a frequency effect, and its source
+labels are not modulation, signal-identity, or anomaly ground truth.
+
+The most important distribution concern is chronological drift in HackRF_2.
+Its original test examples have a much higher and broader observed signal
+level than its train and validation examples. The first three HackRF_2 test
+captures average about -86.07 dB in the stored pre-normalization spectrogram
+mean, while the last nine average about -76.05 dB. This approximately 10 dB
+change should be investigated as a possible change in the captured scene,
+receiver gain, or acquisition conditions. The EDA alone cannot establish
+which explanation is correct.
+
+Dataset composition and split design
+------------------------------------
+Manifest counts:
+
+  Split          Captures     Original windows     Augmented     Total rows
+  Train          121          968                  1,936         2,904
+  Validation      18          144                      0           144
+  Test            36          288                      0           288
+  Total          175        1,400                  1,936         3,336
+
+Each capture contributes eight original 50 ms windows. Training then adds two
+variants per original training window. Consequently, the train split is 87.1%
+of all prepared rows, but only 69.1% of the original windows. Validation is
+4.3% and test 8.6% of all rows; these percentages are also altered by the
+training-only augmentation. For discussions of holdout proportions, use the
+original-window or capture counts, not the augmented row counts.
+
+Per source, the allocation is almost exactly balanced:
+
+  Source       Train captures   Val captures   Test captures
+  HackRF_1     61               9              18
+  HackRF_2     60               9              18
+
+Original windows per source are correspondingly 488/72/144 for HackRF_1 and
+480/72/144 for HackRF_2. Training rows including augmentation are 1,464 for
+HackRF_1 and 1,440 for HackRF_2. This is good class-count balance; it does
+not mean the two sources have comparable signal distributions.
+
+The split is capture-level and chronological. The report lists 91 train
+shards, 5 validation shards, and 9 test shards. Train windows are augmented
+only; validation and test are original-only. This avoids direct leakage of
+augmented copies into holdout sets. The stored leakage audit is empty.
+Chronological holdout is a meaningful test of later captures, but it also
+makes temporal drift visible and can make performance depend on the specific
+recording period.
+
+Integrity and storage representation
+------------------------------------
+The EDA report records:
+  - 105 actual shards and 105 manifest-listed shards.
+  - No missing or unlisted shards.
+  - No shard read errors or schema errors.
+  - No mismatch between manifest and analyzed split counts.
+  - No captures assigned to multiple splits.
+  - IQ channels present.
+
+Recorded array schemas:
+  - Spectrogram: float16, per example [778 time frames, 512 frequency bins].
+  - IQ: float16, per example [2 channels, 100,000 samples].
+  - Source ID: int16.
+
+The manifest describes a 2 MHz sample rate, 100,000-sample (50 ms) windows,
+and two-sided complex-IQ STFT features using a 512-point Hann window and
+128-sample hop. All analyzed spectrogram bins are finite: the finite fraction
+is 1.0 for every example in the example summary. The EDA's IQ clipping
+fraction is zero throughout the reported quantiles, so there is no evidence
+of samples reaching the script's near-full-scale clipping threshold. This
+does not rule out analog front-end compression or other non-digital
+distortion.
+
+Signal level, source differences, and drift
+-------------------------------------------
+IQ RMS and pre-normalization spectrogram means show a strong difference
+between the two source groups. Across all examples, the source-level medians
+are:
+  - HackRF_1: IQ RMS 0.00653; raw spectrogram mean -74.89 dB.
+  - HackRF_2: IQ RMS 0.00158; raw spectrogram mean -85.78 dB.
+
+Those pooled values include augmented training rows. The split-specific
+original-window medians show the more useful comparison:
+
+  Split        Source       IQ RMS median   Raw spectrogram mean median
+  Train       HackRF_1      0.00789         -72.56 dB
+  Train       HackRF_2      0.00157         -85.81 dB
+  Validation  HackRF_1      0.00562         -75.19 dB
+  Validation  HackRF_2      0.00155         -85.98 dB
+  Test        HackRF_1      0.00703         -74.83 dB
+  Test        HackRF_2      0.00425         -78.13 dB
+
+HackRF_1's training median is about 2.6 dB higher than its validation median;
+its test median is close to validation. HackRF_2 training and validation
+levels are close, but test is substantially higher. The HackRF_2 test
+distribution is also notably broad: the median test capture's raw
+spectrogram mean is -77.77 dB, while the minimum and maximum capture means
+are approximately -86.43 and -73.38 dB. Eleven of its 18 test captures are
+above -80 dB.
+
+Chronologically, HackRF_2 test capture means start near -86 dB and generally
+rise later in the test sequence, though the trend is not strictly monotonic.
+For example, captures 0070-0072 are around -86 to -85.6 dB; captures 0082-
+0084 are around -75.6 to -73.4 dB. This pattern is consistent with a
+substantial temporal change in observed level. Check the original metadata,
+receiver gain/AGC settings, antenna/cabling, transmission schedule, and
+recording environment before treating the test set as identically
+distributed with training.
+
+For HackRF_2, original-window raw spectrogram standard deviation also rises:
+the test median is about 6.37 dB versus 5.69 dB in training. For HackRF_1,
+the corresponding medians are about 6.04 dB in test and 5.82 dB in training.
+These summaries suggest that some test captures have more structure or
+within-window power variation, not just a uniform level offset. They are
+descriptive feature statistics, not calibrated RF power measurements.
+
+Notable observations and follow-up checks:
+  - HackRF_1 training capture 0006 contains the highest raw mean examples
+    (about -68.30 dB; IQ RMS around 0.0133). Several windows from one capture
+    share the same high level, so these rows are not independent outliers.
+  - HackRF_2 test capture 0084 reaches about -71.93 dB and IQ RMS about
+    0.0080, far above early HackRF_2 test captures.
+  - As the time splits hold out later captures, drift is not leakage, but it
+    is a real generalization challenge. Report test performance both pooled
+    and stratified by capture/time and source.
+
+Spectrogram normalization and visible structure
+------------------------------------------------
+The prepared features are per-example standardized log-power spectrograms,
+clipped to [-8, 8]. The raw mean and raw standard deviation are retained in
+metadata, which is important because per-example normalization removes much
+of the absolute-level information from the feature matrix.
+
+Normalized mean and standard deviation are close to 0 and 1, respectively,
+as expected. Reported normalized standard deviations are approximately
+0.9999 to 1.0000. All examples have finite features. The normalized minimum
+is exactly -8 for 719 of 2,904 training rows (24.8%), for 4 of 288 test rows
+(1.4%), and for none of 144 validation rows. No example reaches +8. These
+are counts of examples whose minimum equals the clip bound, not percentages
+of individual spectrogram pixels. The summary files do not provide the
+fraction of bins clipped in each example.
+
+The concentration of clipped training minima warrants review. It may be
+expected from the heavy lower tail of log-power values after standardization,
+but the asymmetric lower clipping changes the lowest-energy feature values.
+For sensitive model comparisons, quantify pixel-level clipping and compare
+clipped versus unclipped or alternative-floor features.
+
+The mean-spectrogram figures show persistent narrow vertical bands and
+different broadband backgrounds by source. Such patterns can indicate
+stationary narrowband components, interference, or repeatable acquisition
+features. They cannot be named or assigned a physical frequency from these
+plots alone: the axes use frequency-bin indices rather than calibrated
+frequency offsets, and source ID is confounded with carrier center frequency.
+Inspect individual raw IQ and metadata, add frequency-offset axes in kHz or
+MHz, and compare per-capture spectra before calling these lines signals or
+hardware artifacts.
+
+The split-difference heatmaps visually emphasize source-composition and
+capture-level differences. A difference plot of split averages is not a
+statistical significance test, and it can be dominated by a few unusual
+captures. A useful next diagnostic would use capture-weighted averages,
+per-source comparisons, and uncertainty intervals across captures.
+
+IQ distribution and augmentation
+---------------------------------
+I and Q channel means are close to zero in the reported summaries. Their
+standard deviations are generally similar, with no evident large systematic
+I/Q imbalance at the aggregate level. Peak I/Q amplitudes are below the
+int8 full-scale threshold. The zero clipping fraction is reassuring for
+digital headroom, but does not establish that the receiver chain was linear.
+
+Training rows comprise 968 original examples and 968 examples for each of
+the two augmentation types (aug_01 and aug_02). The validation and test sets
+contain only original examples. Augmented IQ RMS quantiles are very close
+to original-training quantiles, consistent with the augmentations generally
+preserving overall scale. RMS alone cannot establish that the augmentations
+are physically plausible or preserve every signal property.
+
+When comparing histograms by split, remember that training has three rows
+per original window, while validation/test have one. Augmented rows are
+derived from the originals and must not be interpreted as additional
+independent captures. Similarly, pooled training spectra include augmented
+variants, but the holdout spectra do not.
+
+Figure-by-figure interpretation and limitations
+------------------------------------------------
+  dataset_overview.png
+    Confirms the large training-row share, near-balanced sources, and
+    capture counts by split. Its row counts include training augmentations.
+
+  dataset_scope_and_leakage.png
+    Shows original/augmented composition and the empty cross-split capture
+    leakage audit. The split logic is capture-level, not a random window
+    split.
+
+  split_source_distribution.png
+    Makes source balance visible. Similar counts do not remove device/
+    frequency confounding or level shift.
+
+  capture_distribution.png
+    Capture-level means show multimodality and source-dependent levels. It
+    pools both sources in the histograms, so use capture_summary.csv for
+    source-stratified analysis. Its pie chart is example share, not capture
+    share.
+
+  iq_distributions.png and iq_statistics_by_split.png
+    Summarize IQ RMS, means, spread, peak amplitude, and clipping. The
+    train-versus-holdout curves mix different augmentation counts.
+
+  constellation_examples.png and example_*_iq_spectrogram.png
+    These are examples, not population summaries. A random example cannot
+    represent every capture or modulation condition.
+
+  iq_fft_examples.png
+    The figure title says "Welch-style FFT magnitude", but the plotted
+    calculation is a single full-window FFT periodogram, not Welch's
+    averaged, segmented estimator. Treat the plot as illustrative only.
+
+  spectrogram_normalization.png
+    Confirms near-zero normalized means and unit standard deviations, while
+    also showing raw-level variation. The normalized mean/std histograms
+    have very small numerical residuals and are not especially informative
+    at their plotted scale.
+
+  mean_spectrogram_by_source.png and mean_spectrogram_by_split.png
+    Reveal recurring spectrotemporal structure. These are averages of
+    normalized features, with each analyzed row weighted equally; training
+    includes augmented rows. The source average is not an independent
+    device-only or frequency-only effect.
+
+  spectrogram_profiles.png and spectrogram_difference_heatmaps.png
+    Show mean variation across time frames/frequency bins and pairwise
+    average differences. Narrow peaks should be confirmed at capture level
+    and mapped to physical frequency before interpretation.
+
+  spectrogram_feature_distributions.png
+    Shows finite fractions of 1.0 and zero IQ clipping fractions. The
+    spectrogram finite-fraction plot is therefore a health check, not a
+    discriminative distribution.
+
+  augmentation_comparison.png
+    Shows augmented group counts and RMS distributions. It does not evaluate
+    whether augmented samples are semantically or physically realistic.
+
+  capture_metrics.png
+    The plotted boxes are computed from example rows grouped by split, not
+    from one independent summary per capture. Its "by capture" wording can
+    be misread; multiple windows from a capture are correlated.
+
+  feature_correlation.png
+    Descriptive Pearson correlations include a numeric source_id and the
+    numeric center frequency. Since there are only two sources and source_id
+    is a category code, those correlations are not meaningful evidence of a
+    continuous relationship or causal effect. Repeated windows and
+    augmentation also violate the independence assumption behind simple
+    row-level interpretation.
+
+Overall assessment
+------------------
+The saved EDA supports a sound descriptive overview of a structurally
+complete dataset, with sensible capture-level separation and balanced
+source/capture counts. Its strongest scientific caution is the mismatch
+between the later HackRF_2 test distribution and its training/validation
+distribution. A second fundamental limitation is that each source label
+combines device and center frequency, so the two effects cannot be separated
+with this dataset.
+
+Recommended next steps before model conclusions:
+  1. Investigate HackRF_2's chronological test-level rise against original
+     recording metadata and acquisition logs.
+  2. Replot IQ RMS and raw spectrogram statistics by capture, source, and
+     chronology, with each capture receiving equal weight.
+  3. Report evaluation by source and capture, and include ranges or
+     confidence intervals over captures rather than treating windows as
+     independent.
+  4. Quantify the pixel-level share of spectrogram values clipped at -8.
+  5. Add calibrated frequency axes and inspect suspicious narrowband lines
+     in individual captures.
+  6. Keep absolute-level information available in model inputs or explicitly
+     evaluate the consequences of per-example normalization.
+  7. Use multiple frequencies per device and/or multiple devices per
+     frequency in a future collection to separate hardware and frequency
+     effects.
+  8. Correct figure descriptions so the FFT and capture-aggregation methods
+     are stated precisely.
+
+The current EDA does not identify modulation types, prove signal presence
+or absence, establish calibrated received power, or determine the cause of
+the observed temporal changes.

@@ -22,7 +22,7 @@ DEVICES = [
     {
         "name": "HackRF_1",
         "serial": "SERIAL_NUMBER_1",
-        "frequency": 100_000_000,
+        "frequency": 14_200_000,
         "sample_rate": 2_000_000,
         "lna_gain": 16,
         "vga_gain": 20,
@@ -32,7 +32,7 @@ DEVICES = [
     {
         "name": "HackRF_2",
         "serial": "SERIAL_NUMBER_2",
-        "frequency": 433_920_000,
+        "frequency": 146_685_000, 
         "sample_rate": 2_000_000,
         "lna_gain": 16,
         "vga_gain": 20,

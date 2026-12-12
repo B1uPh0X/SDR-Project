@@ -1,0 +1,1743 @@
+
+\documentclass[10pt,twocolumn]{article}
+
+% -------------------------------------------------
+% Packages
+% -------------------------------------------------
+\usepackage[margin=0.75in]{geometry}
+\usepackage{setspace}
+\usepackage{times}
+\renewcommand{\ttdefault}{cmtt}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\title{RF Data Collection and Analysis}
+\author{Christopher Mavros}
+\date{Fall 2026}
+
+% -------------------------------------------------
+% Document Formatting
+% -------------------------------------------------
+\singlespacing
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{0.25in}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\setcounter{tocdepth}{2}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.70}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+
+
+\begin{document}
+
+\onecolumn
+\pagenumbering{roman}
+\maketitle
+\newpage
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\twocolumn
+\raggedbottom
+
+\section{Introduction}
+
+\subsection{Background and Overview}
+
+Radio frequency (RF) signals are fundamental to modern
+wireless communication systems and are used in a wide
+range of applications, including cellular communications,
+wireless networking, satellite communications, navigation,
+and Internet of Things (IoT) devices. As wireless technologies
+continue to expand, understanding the characteristics and
+behavior of RF signals has become increasingly important
+for communications research, spectrum monitoring, and
+wireless system development.
+
+The increasing availability of software-defined radio (SDR)
+technology has created new opportunities for collecting and
+analyzing RF signals outside traditional laboratory
+environments. Unlike conventional radio hardware designed
+for specific communication standards or frequency ranges,
+SDR devices provide configurable radio functionality through
+software. This flexibility allows researchers to observe,
+record, and analyze different portions of the RF spectrum
+using relatively accessible hardware platforms.
+
+One example is the HackRF One, a software-defined radio
+developed by Great Scott Gadgets. The device supports
+wideband RF reception and transmission across a broad
+frequency range, making it useful for experimentation,
+spectrum observation, and wireless communications research.
+When combined with software tools such as GNU Radio and
+Python-based signal processing libraries, SDR platforms
+provide a practical framework for collecting and processing
+real-world RF measurements.
+
+Machine learning has also become an increasingly important
+component of modern wireless communications research.
+Researchers have explored the use of deep learning techniques
+for signal classification, modulation recognition, and other
+physical-layer applications. O'Shea and Hoydis (2017)
+discussed the potential of deep learning for physical-layer
+communications, while O'Shea, Roy, and Clancy (2018)
+demonstrated an over-the-air approach to radio signal
+classification using deep learning techniques.
+
+These developments highlight the importance of obtaining
+representative RF datasets that reflect actual operating
+conditions. The availability of reliable, well-documented
+real-world RF recordings can support research into signal
+characterization, classification, spectrum analysis, and
+machine learning applications.
+
+\subsection{Problem Statement}
+
+Publicly available RF datasets provide valuable resources
+for communications research. However, existing datasets
+may not adequately represent particular geographic
+environments, environmental conditions, or collection
+scenarios relevant to individual research projects.
+Additionally, differences in recording equipment,
+configuration parameters, collection procedures, and
+environmental conditions can make it difficult to compare
+datasets or reproduce experimental results.
+
+Rural environments present an opportunity to investigate
+RF activity under conditions that may differ from those
+typically represented in laboratory experiments or urban
+wireless measurements. Factors such as geographic
+characteristics, distance from infrastructure, local
+wireless activity, and environmental conditions may
+influence the RF signals observed at a particular location.
+
+The primary problem addressed by this project is the
+limited availability of structured, documented RF
+measurements collected under controlled and repeatable
+procedures in rural environments.
+
+This project addresses this challenge through a dual-HackRF
+collection at one location. HackRF~1 recorded at
+14.2~MHz and HackRF~2 at 146.685~MHz. Both devices used a
+2~MS/s sample rate and produced 15-minute signed 8-bit
+interleaved-IQ segments. These settings replace the broader
+frequency bands and longer continuous recordings considered
+in the initial proposal.
+
+The recordings were organized with per-capture metadata and
+processed into analysis-ready windows. The resulting dataset
+supports exploratory characterization of these two specific
+recording sources; it is not a survey of the full RF spectrum
+or a representative sample of RF environments.
+
+\subsection{Project Significance}
+
+The significance of this project lies in the development
+of a documented real-world RF dataset that can support
+future research in wireless communications and signal
+analysis.
+
+First, collecting measurements in rural environments
+provides an opportunity to examine RF activity in a
+geographic setting that may be underrepresented in
+existing research datasets. Rural measurements may
+provide useful information about spectrum utilization,
+signal variability, and differences in observed RF
+activity across locations and collection periods.
+
+Second, documenting collection settings improves
+reproducibility. The sidecars record device identity,
+frequency, sample rate, gains, segment duration, and
+timestamps. Site coordinates and antenna base
+locations are documented separately from the
+sidecars; per-capture environmental conditions are
+not recorded.
+
+Third, a structured dataset can support signal
+characterization and future machine-learning research.
+A denoising experiment demonstrates one possible use
+of the prepared data, but its synthetic-noise test does
+not establish real-world noise suppression.
+
+Finally, this project demonstrates a practical application
+of software-defined radio technology, digital signal
+processing, and data engineering. It combines hardware
+configuration, experimental data collection, programming,
+statistical analysis, and technical documentation into
+a single research effort.
+
+\subsection{Project Goals and Objectives}
+
+The primary goal of this capstone project is to collect,
+organize, validate, and document real-world RF measurements
+from one location using software-defined radio
+equipment, and to characterize the resulting dataset.
+
+The specific objectives are:
+
+\begin{enumerate}
+    \item Review relevant literature concerning
+    software-defined radio, RF data collection, signal
+    characterization, and machine learning applications
+    in wireless communications.
+
+    \item Implement a repeatable dual-HackRF collection
+    process using documented device settings and
+    15-minute recording segments.
+
+    \item Collect IQ recordings at 14.2 MHz with HackRF~1
+    and 146.685 MHz with HackRF~2, both at 2 MS/s.
+
+    \item Document the available capture metadata,
+    including device, center frequency, sample rate,
+    gain settings, segment number, duration, and
+    timestamp.
+
+    \item Organize recordings into a structured dataset
+    and evaluate file integrity, recording completeness,
+    and metadata consistency.
+
+    \item Prepare fixed-duration IQ windows, perform
+    exploratory signal analysis, and demonstrate a
+    downstream denoising workflow with capture-level
+    data splits.
+
+    \item Document the dataset's limitations and provide
+    scripts and analysis outputs for future work.
+\end{enumerate}
+
+\subsection{Scope of the Project}
+
+The project collected IQ data at 14.2 MHz using HackRF~1
+and 146.685 MHz using HackRF~2. Each source used a 2 MS/s
+sample rate and 15-minute segments. The analysis covers
+these two center frequencies only.
+
+The project validates files, characterizes signals, and
+demonstrates a downstream denoising workflow using the
+prepared data. It does not identify or decode individual
+transmissions.
+Python processing and model scripts, the
+\texttt{hackrf\_transfer} acquisition utility,
+and Git were used in the workflow.
+The results and their limitations are described in
+Section~\ref{sec:results}.
+
+\section{Literature Review}
+
+\subsection{Software-Defined Radio and RF Data Collection}
+
+Software-defined radio has become an important technology
+for wireless communications research because it allows
+many radio functions to be implemented or configured
+through software rather than relying entirely on
+dedicated hardware. This approach provides flexibility
+in selecting operating frequencies, sampling parameters,
+signal processing methods, and recording configurations.
+
+SDR platforms are particularly useful in experimental
+research because they allow researchers to collect
+measurements from actual RF environments. Rather than
+depending exclusively on simulated signals, researchers
+can observe signals under real operating conditions,
+including variations caused by propagation, interference,
+equipment characteristics, and environmental factors.
+
+The HackRF One is an example of an accessible SDR platform
+that supports experimentation across a broad range of
+radio frequencies. Its documentation provides information
+about device capabilities, supported operating modes,
+hardware configuration, and software integration
+\cite{hackrf}.
+
+GNU Radio provides a software framework for developing
+radio signal processing applications. Its modular
+architecture allows researchers to construct processing
+workflows using interconnected signal processing blocks.
+These capabilities make GNU Radio useful for SDR
+configuration, signal acquisition, and experimental
+radio applications \cite{gnuradio}.
+
+For this project, SDR hardware and associated software
+provide the foundation for collecting RF measurements
+at rural locations. The flexibility of these tools
+allows the collection methodology to be adapted to
+different frequency ranges and experimental conditions.
+
+\subsection{Deep Learning and Wireless Communications}
+
+The application of machine learning to wireless
+communications has received considerable attention
+because of its potential to improve signal processing
+and automate tasks traditionally performed through
+conventional algorithms.
+
+O'Shea and Hoydis (2017) examined the role of deep
+learning in physical-layer communications. Their work
+discusses how neural networks can be applied to
+communication system problems, including signal
+processing and the interpretation of received
+wireless signals \cite{oshea2017}.
+
+An important contribution of this research is the
+recognition that deep learning techniques may provide
+alternative approaches to traditional communication
+system design. Neural networks can potentially learn
+representations of signals from data, reducing the
+need to explicitly develop mathematical models for
+every processing task.
+
+However, the effectiveness of machine learning
+approaches depends heavily on the quality and
+representativeness of the training and evaluation
+datasets. Data collected under unrealistic or overly
+controlled conditions may not adequately represent
+the variability encountered in operational wireless
+environments.
+
+This is relevant to the capstone because the collected
+measurements provide real-world data that can be used
+for analysis.
+
+
+\subsection{Over-the-Air Radio Signal Classification}
+
+O'Shea, Roy, and Clancy (2018) investigated the use
+of deep learning for over-the-air radio signal
+classification. Their research demonstrated an
+approach in which machine learning models were
+applied to radio signals received through actual
+wireless transmission and reception rather than
+relying exclusively on simulated signal data
+\cite{oshea2018}.
+
+This work is particularly relevant because it
+illustrates the importance of real-world signal
+acquisition in evaluating machine learning methods
+for wireless communications.
+
+Over-the-air experiments introduce practical
+considerations that may not be fully represented
+in simulated environments. These include propagation
+effects, noise, interference, receiver characteristics,
+and differences between experimental and operational
+conditions.
+
+The study provides an important foundation for
+understanding how real RF measurements can support
+signal classification research. It also reinforces
+the value of collecting and documenting RF data
+under identifiable experimental conditions.
+
+This capstone does not attempt radio-signal
+classification. Its analysis focuses on validating
+the prepared dataset and demonstrating a denoising
+workflow, with the limitations of that demonstration
+discussed alongside its results.
+
+\subsection{RF Dataset Quality and Reproducibility}
+
+The usefulness of an RF dataset depends on more than
+the volume of recorded samples. Dataset quality is
+also influenced by the consistency of collection
+procedures, the accuracy of metadata, the integrity
+of recorded files, and the ability of other
+researchers to understand how the measurements
+were obtained.
+
+For RF recordings, relevant metadata may include:
+
+\begin{itemize}
+    \item Collection date and time.
+    \item Geographic collection location.
+    \item SDR device identification.
+    \item Center frequency and frequency range.
+    \item Sample rate and recording bandwidth.
+    \item Receiver gain and other hardware settings.
+    \item Antenna configuration.
+    \item Recording duration and file size.
+    \item Relevant environmental observations.
+\end{itemize}
+
+These parameters provide important context when
+interpreting RF measurements. For example, differences
+in receiver gain or antenna configuration can
+influence the measured signal characteristics.
+Likewise, changes in collection location or time
+may result in differences in observed RF activity.
+
+A consistent metadata structure can therefore
+improve the usability and reproducibility of
+experimental recordings.
+
+Metadata collection and data validation were central
+to the dataset workflow. The inventory checked file
+integrity and metadata consistency, and identified
+one IQ file without a sidecar; more on this in a later section.
+
+\subsection{Rural RF Environments and Research Opportunities}
+
+RF environments vary according to geographic
+location, wireless infrastructure, population
+density, and the presence of transmitting devices.
+Consequently, measurements collected in one
+environment may not accurately represent conditions
+in another.
+
+Rural environments provide a useful setting for
+investigating these differences. Variations in
+infrastructure density, geographic characteristics,
+and the distribution of wireless devices may
+influence the signals observed during data collection.
+
+Collecting measurements over extended periods
+may help identify temporal variations in RF
+activity. The present collection used repeated
+15-minute segments rather than a single continuous
+recording.
+
+This project investigated one collection
+location without assuming that the environment
+exhibits a particular RF usage pattern. Its recordings
+are centered at 14.2 MHz and 146.685 MHz.
+The results characterize these recordings only
+and do not support general conclusions
+about RF activity across environments.
+
+\subsection{Research Gap}
+
+The reviewed literature demonstrates the value
+of software-defined radios for experimental RF
+research and the importance of real-world
+measurements for wireless signal analysis.
+Research by O'Shea and Hoydis (2017) and
+O'Shea, Roy, and Clancy (2018) illustrates
+the potential of data-driven approaches to
+physical-layer communications and radio
+signal classification.
+
+However, the availability of a dataset alone
+does not guarantee that it will be suitable
+for future research. The collection environment,
+equipment configuration, recording parameters,
+and supporting metadata all influence how
+measurements can be interpreted and reused.
+
+The project addresses a practical research need
+by developing and documenting a structured
+collection of real-world RF measurements from
+one location using two SDR devices.
+
+The primary contribution is the acquisition
+process, dataset organization, validation, and
+characterization. The available source labels
+confound device identity with center frequency
+and do not represent modulation or emitter
+ground truth. The collection is therefore a
+resource for further analysis, not a basis for
+unqualified classification claims.
+
+\subsection{Research Goals and Objectives}
+
+Based on the literature reviewed, the overall
+research goal was to develop and analyze a
+documented dataset of real-world RF measurements
+collected at one location using SDR
+technology.
+
+The project pursued the following objectives:
+
+\begin{enumerate}
+    \item Establish and use a repeatable collection
+    process with two HackRF SDR devices.
+
+    \item Collect 2 MS/s IQ recordings at
+    14.2 MHz and 146.685 MHz in 15-minute segments.
+
+    \item Record available device, frequency,
+    sample-rate, gain, segment, duration, and
+    timestamp metadata.
+
+    \item Validate file integrity and metadata,
+    and prepare capture-separated analysis
+    windows.
+
+    \item Characterize the recordings and demonstrate
+    a downstream denoising use case while documenting
+    its evaluation limitations.
+
+    \item Produce a documented dataset, scripts,
+    analysis outputs, and report to support
+    future RF research.
+\end{enumerate}
+
+These objectives connect the foundational
+research on SDR technology and data-driven
+wireless communications with the practical
+requirements of collecting and maintaining
+a reusable real-world RF dataset.
+
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Research Approach}
+
+This project used a quantitative, experimental, and
+computational approach to collect and analyze real-world
+radio frequency (RF) measurements at one location.
+
+Two HackRF One software-defined radio (SDR) devices
+recorded signed 8-bit interleaved in-phase and quadrature
+(IQ) samples concurrently. HackRF~1 was centered at
+14.2~MHz and HackRF~2 at 146.685~MHz; both sampled at
+2~MS/s in 15-minute segments. Because each device used a
+different center frequency, the recordings do not provide
+a same-frequency comparison of the two receivers.
+
+Python-based processing validated and organized the
+recordings, prepared analysis windows, and generated
+statistical and spectral summaries. A denoising model
+was also evaluated as a downstream use case. The
+implemented procedures and their limitations are
+described below and in Section~\ref{sec:results}.
+
+A quantitative approach is appropriate because the
+project focuses on measurable properties of recorded
+RF signals, including amplitude distributions, signal
+power, spectral characteristics, and temporal variation.
+
+The experimental approach provided measurements from
+an actual RF environment rather than simulated signals.
+The recordings may include background noise, interference,
+propagation effects, and variations in transmitter activity.
+
+The devices recorded concurrently, but at different
+center frequencies. Their recordings therefore provide
+two source datasets, not a controlled comparison of
+receiver hardware under identical RF conditions.
+
+Dataset development remained the primary objective.
+A denoising model was evaluated as a downstream
+demonstration using synthetic additive noise. This
+experiment does not establish real-world noise
+suppression.
+
+
+\subsection{Hardware and Software}
+
+\subsubsection{Software-Defined Radio Hardware}
+
+The primary acquisition hardware consists of two
+HackRF One software-defined radio devices developed
+by Great Scott Gadgets.
+
+The HackRF One provides configurable RF reception
+parameters, including center frequency, sample rate,
+and receiver gain. These capabilities make it suitable
+for collecting raw IQ measurements across different
+portions of the RF spectrum.
+
+The devices recorded concurrently in separate streams.
+HackRF~1 used 14.2~MHz and HackRF~2 used 146.685~MHz.
+
+The devices therefore observed different portions of
+the spectrum. Their recordings cannot be interpreted
+as repeated measurements of the same RF signals.
+
+The devices operate as independent receivers and were
+not treated as phase-coherent or sample-synchronized.
+
+The collection script recorded the following settings:
+
+\begin{itemize}
+    \item Device serial number.
+    \item Center frequency: 14.2 MHz for HackRF~1 and
+    146.685 MHz for HackRF~2.
+    \item Sample rate: 2 MS/s for both devices.
+    \item Receiver gain: LNA 16 dB and VGA 20 dB for
+    both devices.
+    \item Recording duration: 900 seconds per segment.
+    \item IQ format: signed 8-bit interleaved.
+\end{itemize}
+
+
+\subsubsection{Collection Equipment and Environment}
+
+RF measurements were collected at one location.
+The acquisition sidecars do not contain geographic
+coordinates or structured environmental observations,
+so capture metadata alone does not provide complete
+site context. The antenna base coordinates and
+elevations were measured separately and are reported
+in the Collection Location subsection.
+
+The antenna system used MP1LXMAX SuperWhip antennas,
+each connected by approximately 25 feet of coaxial
+cable. Antenna placement details and environmental
+observations were not recorded in the per-capture
+sidecars.
+
+The two SDR devices were deployed at the same general
+location during the collection.
+
+The selected antenna for the collection system is the
+MP1LXMAX SuperWhip, a rugged HF/VHF portable antenna
+chosen for its portability and durability. Each antenna
+is connected to its respective SDR. The antennas are
+positioned to maximize physical separation between
+them, with the intention of minimizing potential
+mutual interference and coupling between the
+antenna systems.
+
+The antennas connect to their respective HackRF One
+SDR devices, which interface with a mini PC for data
+acquisition and storage. The collection equipment is
+powered by a portable power system consisting of a
+314 Ah, 12 V battery and a 1200 VA, 120 VAC pure sine
+wave inverter. This configuration provides a portable
+power source for the SDR hardware and computing
+equipment during extended data collection sessions.
+
+\subsubsection{Software and Programming Environment}
+
+Python is used as the primary programming language
+for developing the data management, preprocessing,
+and exploratory data analysis components of the
+project.
+
+The following libraries and tools support the
+implementation:
+
+\begin{itemize}
+
+    \item \textbf{NumPy:}
+    Used for numerical computation, complex-valued
+    IQ representation, statistical calculations,
+    and array manipulation.
+
+    \item \textbf{SciPy:}
+    Used for digital signal processing operations,
+    including spectral analysis, windowing, and
+    statistical signal characterization.
+
+    \item \textbf{Matplotlib:}
+    Used to generate time-domain plots,
+    frequency-domain visualizations, and
+    spectrograms.
+
+    \item \textbf{JSON:}
+    Used to store structured acquisition metadata
+    and processing information associated with
+    individual recordings.
+
+    \item \textbf{PyTorch:}
+    Used for the exploratory IQ denoising model.
+
+    \item \textbf{hackrf\_transfer:}
+    Used by the Python acquisition script to configure
+    the HackRF devices and write IQ recordings.
+
+    \item \textbf{Git:}
+    Used for version control and maintaining
+    project source code and documentation.
+
+\end{itemize}
+
+The analysis scripts process IQ recordings in blocks
+or fixed-duration windows to limit memory use.
+
+
+\subsection{RF Data Acquisition}
+
+\subsubsection{Collection Location}
+
+The collection was conducted at one location.
+The scope was narrowed from the initial multi-location
+proposal. The capture sidecars do
+not include coordinates or detailed environmental
+observations. The accompanying weather data identifies
+the location as Troutman, North Carolina, and provides
+daily regional context for December 2--3, 2026
+\cite{openmeteo}. The coordinates and elevations below
+refer to the base of each antenna's ground spike, where
+the location measurements were taken:
+
+\begin{center}
+\small
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Receiver} & \textbf{Coordinates} & \textbf{Elevation} \\ \hline
+\shortstack{HackRF~1} &
+\shortstack{$35^\circ 40' 35''$ N\\$80^\circ 53' 59''$ W} &
+865 ft \\ \hline
+\shortstack{HackRF~2} &
+\shortstack{$35^\circ 40' 38''$ N\\$80^\circ 53' 59''$ W} &
+860 ft \\ \hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Frequency Selection}
+
+The final collection did not use the frequency ranges
+considered in the initial proposal (902--928 MHz and
+152--178 MHz). Instead, the two devices recorded at
+different center frequencies:
+
+\begin{itemize}
+    \item HackRF~1: 14.2 MHz.
+    \item HackRF~2: 146.685 MHz.
+\end{itemize}
+
+14.2MHz was choosen as it is the midle of the 20m band which
+is active with a mix of SSB, CW, and digital modes. This variation
+is for a variety of EDA and ML tasks. The 146.685 MHz 
+frequency was chosen because it is a local repeater frequency 
+that has consistent activity, with clear daily patterns and nets.
+The two frequencies provide different signal characteristics giving
+complementary data.
+
+Both devices used a sample rate of 2 MS/s. Since the
+center frequencies are tied one-to-one to device identity
+in this dataset, frequency and receiver effects cannot
+be separated in source-level comparisons or models.
+
+\subsubsection{SDR Configuration}
+
+The acquisition script used the device-specific
+settings summarized in Table~\ref{tab:hackrf_config}.
+Each segment contains 15 minutes of signed 8-bit
+interleaved IQ data.
+
+\begin{table}[tb]
+\centering
+\caption{Example HackRF acquisition configuration}
+\label{tab:hackrf_config}
+\small
+\begin{tabular}{
+>{\raggedright\arraybackslash}p{0.40\columnwidth}
+>{\raggedright\arraybackslash}p{0.46\columnwidth}}
+\hline
+\textbf{Setting} & \textbf{Configured value(s)} \\ \hline
+Center frequency & HackRF~1: 14.2 MHz\\
+                & HackRF~2: 146.685 MHz \\ \hline
+Sample rate & 2 MS/s (both devices) \\ \hline
+LNA / VGA gain & 16 / 20 dB (both devices) \\ \hline
+Duration per segment & 900 seconds (15 minutes) \\ \hline
+Sample format & Signed 8-bit interleaved IQ \\ \hline
+Complex samples per segment & 1.8 billion (both devices) \\ \hline
+Expected file size per segment & 3.6 GB (both devices) \\ \hline
+\end{tabular}
+\end{table}
+
+The values are the settings recorded by the
+acquisition script. The devices share a sample rate,
+gain settings, segment length, and format, but they
+were not tuned to the same center frequency.
+
+
+\subsubsection{Recording Procedures}
+
+The Python acquisition script configured both
+HackRF devices and recorded sequential 15-minute
+segments, starting the device processes concurrently.
+Each IQ file was intended to have a corresponding
+JSON sidecar.
+
+The recording process followed these general
+steps:
+
+    \begin{enumerate}
+
+    \item Inspect and connect the SDR hardware
+    and associated antennas.
+
+    \item Configure the center frequency,
+    sample rate, receiver gain, and other
+    acquisition parameters for each device.
+
+    \item Verify that both devices are operating
+    correctly before beginning the collection.
+
+    \item Initiate recording on both devices
+    and document their respective acquisition
+    start times.
+
+    \item Monitor the recording process for
+    hardware interruptions, storage limitations,
+    or other acquisition problems.
+
+    \item Stop the recording process after the
+    predefined collection period.
+
+    \item Record acquisition end times and
+    verify that the resulting files have been
+    successfully written to storage.
+
+    \item Generate and associate metadata
+    with each recording.
+\end{enumerate}
+
+Each complete segment contains 1.8 billion complex
+samples per device. The resulting IQ files provide
+time-ordered observations from the collection period.
+
+\subsubsection{Acquisition Metadata}
+
+Each IQ recording was intended to have a JSON
+sidecar. The acquisition script records:
+
+\begin{itemize}
+
+    \item Device name and serial number.
+    \item Center frequency and sample rate.
+    \item LNA and VGA gain settings.
+    \item Segment number and recording duration.
+    \item Expected complex sample count.
+    \item Signed 8-bit interleaved IQ format.
+    \item UTC timestamp and file path.
+
+\end{itemize}
+
+The sidecars do not include geographic coordinates,
+antenna configuration, environmental conditions, or
+actual file size. The antenna base coordinates and
+elevations are documented separately in the Collection
+Location subsection. The dataset inventory calculates
+file size and integrity separately. One of the 176 IQ
+files has no sidecar and was excluded from metadata-
+dependent preparation and modeling.
+
+
+\subsection{Dataset Organization and Management}
+
+\subsubsection{Raw IQ Storage}
+
+The original IQ recordings were retained in their
+acquired format. The acquisition format is signed
+8-bit interleaved IQ. Each complex sample consists
+of an in-phase component and a quadrature
+component:
+
+\begin{equation}
+x[n] = I[n] + jQ[n]
+\end{equation}
+
+where $I[n]$ represents the in-phase sample,
+$Q[n]$ represents the quadrature sample,
+and $j$ represents the imaginary unit.
+
+For signed 8-bit interleaved IQ recordings,
+each complex sample occupies two bytes.
+
+The total number of complex samples in a
+recording is determined by:
+
+\begin{equation}
+N = f_s T
+\end{equation}
+
+where $f_s$ represents the sample rate and
+$T$ represents the recording duration.
+
+Each 15-minute segment collected at 2 MS/s contains:
+
+\begin{equation}
+N = 2 \times 10^6 \times 900
+\end{equation}
+
+\begin{equation}
+N = 1.8 \times 10^9
+\end{equation}
+
+At two bytes per complex sample, each segment occupies
+3.6 GB (decimal). The inventory contains 176 IQ files
+with a combined size of 633.6 GB. Of these, 175 have
+metadata sidecars and were processed for the prepared
+dataset; one file is missing its sidecar.
+
+
+\subsubsection{Directory Organization}
+
+The dataset is organized by acquisition
+device and recording identification.
+
+Each recording was intended to be stored
+alongside its corresponding metadata file.
+
+An example directory structure is shown
+below:
+
+\begin{samepage}
+\begin{verbatim}
+RF_DATASET/
+|
+|-- HackRF_1/
+|   |-- capture_001.iq
+|   |-- capture_001.json
+|   |-- capture_002.iq
+|   |-- capture_002.json
+|
+|-- HackRF_2/
+    |-- capture_001.iq
+    |-- capture_001.json
+    |-- capture_002.iq
+    |-- capture_002.json
+\end{verbatim}
+\end{samepage}
+
+Separate locations were used for original recordings,
+metadata, prepared data, and analytical outputs. This
+separation preserves the original recordings for
+independent analysis and future reprocessing.
+
+
+\subsection{Data Preprocessing}
+
+Following acquisition, Python scripts
+validated the recordings, sampled signal
+blocks for quality metrics, and prepared
+fixed-duration windows for exploratory
+analysis. The original signed 8-bit IQ
+files were retained unchanged.
+
+
+\subsubsection{Data Integrity Validation}
+
+The inventory compared each IQ file's
+size with the expected sample count
+from its metadata and recording settings.
+
+For signed 8-bit interleaved IQ data,
+the expected file size is:
+
+\begin{equation}
+S_{\text{expected}} = 2N
+\end{equation}
+
+where $N$ represents the expected
+number of complex samples.
+
+The inventory contained 176 IQ files.
+It found 175 corresponding metadata
+sidecars and one missing sidecar for
+HackRF~2. The metadata-dependent
+prepared dataset therefore contains
+175 processed captures. File-size and
+sample-count checks found no incomplete
+I/Q pairs in the inventory. The missing
+sidecar was a result from a script error
+that occured during the collection. The IQ file itself
+was complete and valid, but it was excluded
+due to the lack of metadata. The cuase of 
+the script error was not determined, but
+it did not recur in subsequent captures. The error was
+related to the mini PC communicating with HackRF~2, 
+but the IQ file was still written to disk and during 
+the troubleshooting, HackRF~2 was still reconized
+by the MiniPC.
+
+
+\subsubsection{Signal Representation and Conversion}
+
+The original recordings are stored
+using signed 8-bit integer samples.
+
+For numerical analysis, the signed
+integer components are scaled by
+$1/128$ and represented as complex
+floating-point samples.
+
+The conversion is performed as:
+
+\begin{equation}
+x[n] =
+\frac{I[n]}{128}
++
+j\frac{Q[n]}{128}
+\end{equation}
+
+The prepared dataset stores IQ as two
+float16 channels and stores log-power
+spectrograms in compressed shards.
+The source IQ files remain unchanged.
+
+
+\subsubsection{DC Offset Measurement}
+
+DC offset can occur in SDR recordings
+due to receiver hardware characteristics
+and other acquisition effects.
+
+A non-zero mean in either the I or Q
+component may produce an unwanted
+spectral component near the center
+frequency.
+
+The mean values are calculated as:
+
+\begin{equation}
+\mu_I =
+\frac{1}{N}
+\sum_{n=0}^{N-1} I[n]
+\end{equation}
+
+\begin{equation}
+\mu_Q =
+\frac{1}{N}
+\sum_{n=0}^{N-1} Q[n]
+\end{equation}
+
+The corrected signal can then be
+calculated as:
+
+\begin{equation}
+x_c[n] =
+(I[n]-\mu_I)
++
+j(Q[n]-\mu_Q)
+\end{equation}
+
+The capture inventory reports sampled
+I and Q means as quality metrics.
+The workflow did not subtract these
+means from or otherwise modify the
+original recordings.
+
+
+\subsubsection{Amplitude and Clipping Metrics}
+
+The inventory summarizes amplitude
+and potential clipping in sampled
+IQ blocks from each capture.
+
+Clipping is identified by examining
+the proportion of I and Q samples
+that reach or approach the maximum
+representable values of the signed
+8-bit sample format.
+
+The clipped-component percentage is:
+
+\begin{equation}
+C =
+\frac{N_{\text{clipped}}}
+{2N}
+\times 100
+\end{equation}
+
+where $N_{\text{clipped}}$ represents
+the number of individual I and Q
+components that meet the clipping
+criterion.
+
+The inventory also reports RMS level,
+peak level, and crest factor. It does
+not perform local outlier detection,
+interpolation, or clipping correction;
+the original IQ recordings remain
+unchanged.
+
+
+\subsubsection{Prepared Windows and Spectrograms}
+
+The preparation script selected eight
+windows from each capture, with window
+starts distributed across equal
+capture-time bins. Each window contains
+100,000 complex samples, corresponding
+to 0.05 seconds at 2 MS/s.
+
+For each window, a two-sided complex-IQ
+short-time Fourier transform used a
+512-point Hann window and a 128-sample
+hop. Log-power values were normalized
+per window for the prepared spectrogram;
+the original dB mean and standard
+deviation and the IQ RMS were retained
+as separate metadata. This preparation
+is a representation for analysis, not
+a noise-floor estimate or a cleaned
+replacement recording.
+
+
+\subsection{Exploratory Data Analysis}
+
+Exploratory data analysis characterized
+the amplitude and spectral properties of
+the recordings and the prepared dataset.
+The analysis generated capture inventories,
+statistical summaries, and visualizations.
+
+\subsubsection{Time-Domain Analysis}
+
+Time-domain analysis examines
+variations in the amplitude
+characteristics of recorded
+IQ samples.
+
+The instantaneous magnitude
+is calculated as:
+
+\begin{equation}
+A[n] =
+\sqrt{I[n]^2 + Q[n]^2}
+\end{equation}
+
+The time-domain quality analysis evaluated:
+
+\begin{itemize}
+    \item Mean and standard deviation of I and Q.
+    \item Root mean square amplitude.
+    \item Peak amplitude.
+    \item Crest factor.
+    \item Fraction of components at signed 8-bit limits.
+\end{itemize}
+
+RMS amplitude is calculated as:
+
+\begin{equation}
+A_{\text{RMS}} =
+\sqrt{
+\frac{1}{N}
+\sum_{n=0}^{N-1} A[n]^2
+}
+\end{equation}
+
+The capture inventory estimates these
+metrics from sampled blocks. The
+prepared-data analysis also measures
+them over short windows, making it
+possible to compare signal levels
+across the dataset.
+
+
+\subsubsection{Frequency-Domain Analysis}
+
+Frequency-domain analysis examined
+signal power across each recording's
+captured bandwidth.
+
+The analysis used windowed FFTs;
+the capture inventory used 4096-point
+FFTs for spectral summaries.
+
+The discrete Fourier transform
+is defined as:
+
+\begin{equation}
+X[k] =
+\sum_{n=0}^{N-1}
+x[n]e^{-j2\pi kn/N}
+\end{equation}
+
+The prepared-data pipeline separately
+uses a 512-point short-time Fourier
+transform (STFT) with overlapping
+windows. In simple terms, an STFT
+shows how the signal's frequency
+content changes over short periods
+of time, rather than averaging an
+entire recording into one spectrum.
+
+The resulting measurements were used to examine:
+
+\begin{itemize}
+    \item Spectral power distribution.
+    \item Mean spectral power.
+    \item Spectral profiles and example FFTs.
+    \item Differences between the two recorded sources.
+\end{itemize}
+
+Frequency offsets are referenced to the
+configured center frequency:
+
+\begin{equation}
+f_{\text{absolute}} =
+f_{\text{center}} + f_{\text{offset}}
+\end{equation}
+
+The absolute frequency axis is computed
+by adding the FFT offset to the
+recording's configured center frequency.
+
+
+\subsubsection{Prepared Data and Capture Splits}
+
+The preparation pipeline processed 175 captures with
+valid metadata, selecting eight 0.05-second windows
+per capture. Captures were split chronologically
+within each source, so windows from one capture did
+not cross train, validation, and test sets. The split
+contained 121 training, 18 validation, and 36 test
+captures. Augmentation was applied only to training
+examples; the final prepared set contains 2,904
+training, 144 validation, and 288 test windows.
+
+
+\subsubsection{Temporal Activity Analysis}
+
+Temporal ordering was retained through UTC timestamps
+and segment numbers. The collection is stored in
+15-minute files, and prepared windows were sampled
+across each file's duration. No threshold-based
+transmission detector or frequency-occupancy estimate
+was implemented; elevated energy is not treated as
+identification of a transmission.
+
+
+\subsection{Dataset Validation and Quality Assurance}
+
+Dataset validation evaluated the
+integrity and metadata completeness
+of the recordings before preparation.
+
+\subsubsection{Recording Integrity}
+
+For signed 8-bit interleaved IQ,
+each complex sample occupies two
+bytes. The inventory compared file
+size with the expected sample count.
+
+For signed 8-bit interleaved
+IQ data, each complex sample
+occupies two bytes.
+
+Prepared IQ windows are stored as
+two float16 channels, before the
+additional spectrogram and metadata
+arrays in each compressed shard.
+
+\subsubsection{Metadata Consistency}
+
+The inventory checked metadata
+fields, settings, and file references.
+It found 175 valid sidecars and one
+missing sidecar among 176 IQ files.
+
+\subsubsection{Processing Quality}
+
+The inventory reported sampled-block
+I/Q means, RMS level, peak level,
+crest factor, and clipped-component
+fraction. The preparation pipeline
+also retained per-window IQ RMS and
+spectrogram mean and standard deviation.
+No corrected or interpolated version
+of the raw IQ was generated.
+
+The captured files and prepared
+representations were assessed using:
+
+\begin{itemize}
+    \item DC offset magnitude.
+    \item RMS amplitude.
+    \item Peak amplitude.
+    \item Clipping percentage.
+    \item Spectral characteristics.
+\end{itemize}
+
+\subsubsection{Limits on Source Comparison}
+
+Although both HackRF devices recorded concurrently
+with matching sample rates and gain settings, they
+used different center frequencies. The resulting
+recordings are not controlled observations of the
+same signals. Device identity is therefore confounded
+with center frequency, and a direct cross-device
+performance comparison is not supported.
+
+\subsection{Methodological Limitations and Assumptions}
+
+The dataset represents one location and two
+center frequencies only. It cannot characterize other
+locations, all activity at the collection site, or
+the proposed 902--928 MHz and 152--178 MHz bands.
+The sample rate of 2 MS/s limits each capture to a
+nominal bandwidth of approximately 2 MHz.
+
+The two devices were tuned to different frequencies,
+so any device-dependent effects are inseparable from
+frequency-dependent differences. Although the
+coordinates and elevations of both antenna bases are
+documented in the Collection Location subsection, the
+per-capture sidecars do not include this information,
+antenna configuration details, or environmental
+observations. The coordinates identify the ground-spike
+bases, not antenna height or orientation. This separation
+from the per-capture metadata limits reproducibility and
+capture-level environmental analysis. One of the 176 raw
+IQ files lacks a metadata sidecar and was excluded from
+metadata-based preparation and modeling.
+
+The accompanying weather dataset identifies Troutman,
+North Carolina, and reports daily ERA5 reanalysis for
+December 2--3, 2026 \cite{openmeteo}. It reports
+temperatures from -1.2 to 16.5~$^\circ$C across those
+days, no precipitation, daily maximum wind speeds of
+5.6 and 8.0~km/h, and maximum gusts of 14.8 and
+18.7~km/h. These values provide regional, daily
+context, but are reanalysis estimates rather than
+measurements at the antennas. They are not synchronized
+to individual captures and cannot replace the missing
+capture-time weather observations or describe
+conditions at each antenna base; consequently, weather
+effects on the recorded RF signals cannot be isolated.
+
+The denoiser was evaluated with synthetic additive
+noise, not with a known clean recording of field
+conditions. The original recordings used as reference
+may already contain receiver noise. The reported
+improvement therefore describes recovery from added
+synthetic noise under this test setup; it does not
+establish operational noise-removal performance.
+
+Quality assessment measured sampled signal statistics
+and preserved the raw IQ files. It did not apply
+outlier correction, clipping correction, or noise-floor
+subtraction to the raw recordings.
+
+\section{EDA and Denoising Results}
+\label{sec:results}
+\subsection{Collected Dataset}
+
+The acquisition inventory contains 176 IQ files,
+88 from each HackRF, totaling 633.6 GB. The files
+were recorded in 15-minute segments at 2 MS/s.
+HackRF~1 recorded at 14.2 MHz and HackRF~2 at
+146.685 MHz. One HackRF~2 file has no metadata
+sidecar; the remaining 175 captures were used in
+metadata-dependent preparation and analysis.
+
+\subsection{Prepared-Data Validation}
+
+The prepared-data exploratory data analysis (EDA)
+checked every example in every prepared shard.
+All 175 captures with metadata were processed.
+The inventory and analysis manifest agree: there
+were no missing or unlisted shards, no array-schema
+errors, no manifest-count mismatches, and no
+non-finite spectrogram values. In plain terms, the
+files expected by the preparation workflow are
+present, shaped as expected, and contain usable
+numeric values.
+Table~\ref{tab:eda-audit} summarizes the main
+checks and their practical meaning.
+
+Each capture contributes eight windows, each
+containing 100,000 complex samples. At 2 million
+samples per second, each window represents
+0.05 seconds of recorded radio activity. Windows
+from the same capture remain together in a single
+split. The split contains 121 training captures,
+18 validation captures, and 36 test captures.
+Keeping the entire recording in one split prevents
+nearby windows from the same recording appearing
+in both training and test data. That separation
+makes the test a more realistic check on recordings
+the model did not train on.
+
+The 1,400 original windows are divided into 968
+training, 144 validation, and 288 test examples.
+Two training-only augmented versions of each
+original training window expand the prepared set
+to 2,904 training examples; validation and test
+remain at 144 and 288 examples, without
+augmentation. The validation and test examples
+are balanced across the two sources: 72 and 144
+per source, respectively.
+
+\begin{table*}[t]
+\centering
+\caption{Key findings from the prepared-data EDA.}
+\label{tab:eda-audit}
+\small
+\begin{tabular}{
+>{\raggedright\arraybackslash}p{0.17\textwidth}
+>{\raggedright\arraybackslash}p{0.20\textwidth}
+>{\raggedright\arraybackslash}p{0.52\textwidth}}
+\hline
+EDA check & Result & Plain-language meaning \\
+\hline
+Capture inventory & 176 raw files; 175 with sidecars &
+One file could not be included in metadata-dependent preparation. \\
+Prepared coverage & 175 captures; 1,400 original windows &
+Each metadata-linked capture contributes eight short samples. \\
+Capture split & 121 / 18 / 36 captures; 0 shared across splits &
+No recording contributes windows to both training and evaluation. \\
+Prepared examples & 2,904 train; 144 validation; 288 test &
+Only training data include augmented copies; evaluation remains unaugmented. \\
+Manifest and shards & 0 count, missing-shard, unlisted-shard, or schema errors &
+The prepared files match the manifest and expected array structure. \\
+Spectrogram values & 100\% finite; means near 0 and standard deviations near 1 &
+The model inputs contain valid numbers and follow the intended normalization. \\
+IQ clipping & 0 clipped-sample fraction in all splits &
+No prepared window reaches the measured digital clipping limit. \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{rf_prepared_eda/dataset_scope_and_leakage.png}
+\caption{Prepared examples and capture-level split audit. There were no
+cross-split capture IDs; the 175 captures each belong to one split.
+Augmented examples occur in the training split only.}
+\label{fig:prepared-split-audit}
+\end{figure*}
+
+Figure~\ref{fig:prepared-split-audit} visualizes
+the training-only augmentation and capture-level
+split audit.
+
+The following excerpt from
+\texttt{prepare\_rf\_data.py} shows how each
+complex-IQ window is converted into a normalized
+log-power spectrogram. The short-time Fourier
+transform (STFT) divides a window into overlapping
+frames and measures the frequency content of each
+frame. At 2 MS/s, the 512-sample frame spans
+0.256 milliseconds and the 128-sample hop advances
+0.064 milliseconds. Each 0.05-second prepared
+window produces 778 frames.
+
+\vspace{0.5\baselineskip}
+\noindent
+\begin{minipage}{\columnwidth}
+\footnotesize
+\begin{verbatim}
+window = np.hanning(fft_size).astype(np.float32)
+window_energy = float(np.sum(window**2))
+frames = np.lib.stride_tricks.sliding_window_view(
+    samples, fft_size)
+frames = frames[::hop_size]
+transformed = np.fft.fftshift(
+    np.fft.fft(frames * window, axis=1),
+    axes=1,
+)
+power = np.abs(transformed) ** 2 / (
+    window_energy * fft_size
+)
+log_power_db = (
+    10.0 * np.log10(np.maximum(power, 1e-12))
+).astype(np.float32)
+mean_db = float(
+    log_power_db.mean(dtype=np.float64))
+std_db = float(
+    log_power_db.std(dtype=np.float64))
+if std_db > 1e-8:
+    output = np.clip(
+        (log_power_db - mean_db) / std_db,
+        -8.0, 8.0)
+else:
+    output = np.zeros_like(log_power_db)
+\end{verbatim}
+\end{minipage}
+\vspace{0.5\baselineskip}
+
+The pipeline standardizes each spectrogram by
+subtracting its average log-power value and dividing
+by its standard deviation, then clips extreme
+normalized values to the range $[-8,8]$. This is
+similar to putting measurements on a common scale
+before comparing their shapes. The original dB mean
+and standard deviation and the IQ RMS are saved
+separately, so the scale information is not lost.
+The EDA confirms that normalized values are finite
+for every analyzed example and that the median
+per-example mean and standard deviation are close
+to zero and one in each split. Figure~\ref{fig:spectrogram-normalization}
+shows these statistics.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{rf_prepared_eda/spectrogram_normalization.png}
+\caption{Pre-normalization dB statistics and stored normalized
+spectrogram statistics by split. The normalized means are centered
+near zero and standard deviations near one.}
+\label{fig:spectrogram-normalization}
+\end{figure*}
+
+The EDA also checks the time-domain IQ values.
+IQ means the in-phase (I) and quadrature (Q)
+components: two measurements that together encode
+the radio wave's changing amplitude and phase.
+The median IQ root-mean-square (RMS), a measure
+of digital signal level, was 0.00385 in training,
+0.00307 in validation, and 0.00578 in test.
+These are normalized digital sample values, not
+calibrated power measurements in watts or dBm.
+The clipped-sample fraction was zero in all splits.
+
+The split-level RMS distributions differ. This is
+important context for later model evaluation:
+train, validation, and test do not have exactly
+the same signal-level distribution. Training also
+contains augmented examples, unlike validation
+and test, so the shift could reflect both
+augmentation and changes between capture periods;
+it should not be attributed to environmental
+changes alone. Figure~\ref{fig:iq-statistics-by-split}
+shows the measured distributions.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{rf_prepared_eda/iq_statistics_by_split.png}
+\caption{IQ RMS, I-component mean and standard deviation, and clipped
+sample fraction for prepared examples in each split. The RMS distributions
+differ across splits; clipped fractions are zero.}
+\label{fig:iq-statistics-by-split}
+\end{figure*}
+
+\subsection{What the Spectral EDA Shows}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{rf_prepared_eda/mean_spectrogram_by_source.png}
+\caption{Mean per-window normalized STFT by source. The sources are
+HackRF~1 at 14.2 MHz and HackRF~2 at 146.685 MHz; the difference is
+descriptive, not a controlled receiver comparison.}
+\label{fig:mean-spectrogram-by-source}
+\end{figure*}
+
+An STFT spectrogram is a picture of how the signal's
+frequency content changes over time: time runs along
+one axis, frequency along the other, and color
+indicates relative log-power. The mean normalized
+spectrograms show repeatable narrow-band structure
+in both source groups. HackRF~1 has several narrow
+features; HackRF~2 has a prominent narrow feature.
+This indicates that the prepared data retain
+time-frequency patterns that can be inspected and
+used by downstream workflows.
+
+These plots are descriptive, not an absolute
+comparison of received power. Each spectrogram
+is normalized per window, and the two devices
+recorded different center frequencies (14.2 MHz
+and 146.685 MHz). Therefore, a visible difference
+cannot be attributed solely to the receiver, nor
+does it identify a particular transmitter or
+communication type. Figure~\ref{fig:mean-spectrogram-by-source}
+shows the mean normalized STFT for each source.
+
+\subsection{Denoiser Demonstration}
+
+The denoiser is included to show one way the
+prepared dataset can support a later research
+task; it is not the project's primary outcome.
+It is a one-dimensional convolutional model
+with dilated residual layers. It receives the
+two IQ components and estimates the added noise,
+which is subtracted from the input. The model
+has 117,650 trainable parameters.
+
+The model was trained using 968 original
+training windows from 121 captures. During
+training, synthetic additive white Gaussian
+noise (AWGN) was added at target signal-to-noise
+ratios (SNRs) between 5 and 30 dB. SNR compares
+the desired recording level with the noise level:
+higher SNR means less added noise relative to
+the signal. The 144 validation windows and
+288 test windows came from separate captures.
+The original recording was treated as the
+clean reference for this experiment, although
+it may already contain real receiver noise.
+
+Across the 288 test windows, mean SNR increased
+from 12.479 dB before denoising to 12.551 dB
+after denoising: a gain of 0.072 dB. In simple
+terms, this is a very small average improvement.
+Mean squared error (MSE), another measure of
+difference from the reference, fell by 1.65\%.
+However, the mean conceals inconsistent behavior
+at different noise levels: the model made small
+gains at lower target SNRs (more added noise),
+but reduced SNR at higher target SNRs (less
+added noise). The per-level results are shown in
+Table~\ref{tab:denoiser-snr}.
+
+\begin{table}[tb]
+\centering
+\caption{Denoiser test SNR change by synthetic-noise level.}
+\label{tab:denoiser-snr}
+\small
+\begin{tabular}{r r}
+\hline
+Target SNR (dB) & Change (dB) \\
+\hline
+5  & +0.108 \\
+10 & +0.092 \\
+15 & +0.039 \\
+20 & $-0.116$ \\
+25 & $-0.595$ \\
+30 & $-1.820$ \\
+\hline
+\end{tabular}
+\end{table}
+
+These results demonstrate that the prepared
+IQ windows can be used in a complete downstream
+training and testing workflow. They do not show
+reliable field-noise removal: the test uses
+synthetically added noise, the reference may
+already contain noise, and performance degrades
+at the higher test SNR settings. A larger,
+better-controlled evaluation with known clean
+signals and representative field noise is needed
+before claiming practical denoising performance.
+
+\subsection{Interpretation}
+
+Taken together, the strongest result is a
+usable proof-of-concept dataset: the captures
+are organized, metadata-linked examples are
+prepared consistently, split boundaries were
+audited, and signal representations can be
+inspected and reused. The EDA both validates
+the processing pipeline and identifies issues
+that matter for future experiments, especially
+the train/test signal-level differences and
+the confounding of source identity with center
+frequency. The denoiser demonstrates reuse of
+the prepared data, but its modest and
+noise-level-dependent results are secondary
+to the dataset contribution.
+
+\section{Conclusion}
+
+The primary outcome of this capstone is a
+documented, reusable proof-of-concept RF
+dataset and an end-to-end workflow for
+validating, preparing, and exploring it. Of
+the 176 collected IQ files, 175 with metadata
+were prepared for analysis. The capture-level
+train, validation, and test split contains no
+leakage, and the prepared spectrograms are
+finite and normalized as intended. The EDA
+also shows variation in signal levels and
+spectral structure, illustrating the value of
+preserving both the original recordings and
+their associated statistics and metadata.
+
+Time and storage constraints limited the
+collection to one site in Troutman,
+North Carolina, two center frequencies, and
+15-minute segments; the raw IQ files alone
+total 633.6 GB. The antenna-base coordinates
+and elevations are documented in this report,
+but are not linked to individual sidecars, and
+the accompanying ERA5 weather data provides
+only regional daily context. One capture also
+lacks a metadata sidecar. These constraints
+mean the work is a proof of concept, not a
+comprehensive characterization of RF
+activity or a geographically and spectrally
+broad dataset.
+
+The denoising experiment demonstrates one
+possible downstream use of the prepared IQ
+data, but its approximately 0.072 dB average
+test improvement under synthetic noise is
+small and conceals degraded results at higher
+test SNR levels. It does not establish
+real-world noise removal. The strongest
+evidence of project success is therefore the
+functioning acquisition, integrity,
+preparation, and EDA pipeline—not a claim of
+general-purpose denoising.
+
+\subsection{Future Work}
+
+Future collection should extend across more
+frequencies, dates, and geographic locations,
+subject to available storage. Each capture
+should be linked to its antenna location and
+include antenna configuration and environmental
+observations in its own metadata. This would
+make the recordings easier to interpret and
+would support analysis of temporal and
+location-dependent variation.
+
+The acquisition design should also use
+overlapping center frequencies across devices,
+ideally with both receivers observing the same
+signals under documented conditions. This
+would help distinguish receiver-specific
+effects from frequency-dependent differences.
+Recording calibration or reference measurements
+would further strengthen comparisons.
+
+Finally, downstream denoising should be
+evaluated with known clean references and
+representative field noise, in addition to
+synthetic noise. More labeled recordings,
+held-out capture periods, and comparisons with
+appropriate baseline methods would provide a
+stronger basis for assessing model performance
+and generalization.
+
+\begin{thebibliography}{9}
+
+\bibitem{oshea2017}
+T. J. O'Shea and J. Hoydis,
+``An Introduction to Deep Learning for the
+Physical Layer,''
+\textit{IEEE Transactions on Cognitive
+Communications and Networking},
+2017.
+doi: 10.1109/TCCN.2017.2758370.
+
+\bibitem{oshea2018}
+T. J. O'Shea, T. Roy, and T. C. Clancy,
+``Over-the-Air Deep Learning Based Radio
+Signal Classification,''
+\textit{IEEE Journal of Selected Topics in
+Signal Processing},
+2018.
+doi: 10.1109/JSTSP.2018.2797022.
+
+\bibitem{hackrf}
+Great Scott Gadgets,
+``HackRF One Documentation.''
+Available:
+\url{https://hackrf.readthedocs.io/en/latest/}.
+
+\bibitem{gnuradio}
+GNU Radio Project,
+``GNU Radio Documentation.''
+Available:
+\url{https://wiki.gnuradio.org/}.
+
+\bibitem{openmeteo}
+Open-Meteo,
+``Historical Weather Data for Troutman, North Carolina,
+December 2--3, 2026,'' based on ERA5 reanalysis.
+Supplied file:
+\texttt{weather-Troutman-2026-12-02-2026-12-03.csv}.
+Data licensed under CC BY 4.0. Available:
+\url{https://open-meteo.com/en/docs/historical-weather-api}.
+
+\end{thebibliography}
+
+\end{document}

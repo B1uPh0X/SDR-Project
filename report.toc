@@ -1,0 +1,54 @@
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Background and Overview}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Problem Statement}{1}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Project Significance}{1}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Project Goals and Objectives}{1}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Scope of the Project}{2}{subsection.1.5}%
+\contentsline {section}{\numberline {2}Literature Review}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Software-Defined Radio and RF Data Collection}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Deep Learning and Wireless Communications}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Over-the-Air Radio Signal Classification}{2}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}RF Dataset Quality and Reproducibility}{3}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Rural RF Environments and Research Opportunities}{3}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Research Gap}{3}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Research Goals and Objectives}{3}{subsection.2.7}%
+\contentsline {section}{\numberline {3}Methodology}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Research Approach}{4}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Hardware and Software}{4}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Software-Defined Radio Hardware}{4}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Collection Equipment and Environment}{4}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}Software and Programming Environment}{5}{subsubsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.3}RF Data Acquisition}{5}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Collection Location}{5}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}Frequency Selection}{5}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}SDR Configuration}{5}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}Recording Procedures}{5}{subsubsection.3.3.4}%
+\contentsline {subsubsection}{\numberline {3.3.5}Acquisition Metadata}{6}{subsubsection.3.3.5}%
+\contentsline {subsection}{\numberline {3.4}Dataset Organization and Management}{6}{subsection.3.4}%
+\contentsline {subsubsection}{\numberline {3.4.1}Raw IQ Storage}{6}{subsubsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.2}Directory Organization}{6}{subsubsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.5}Data Preprocessing}{6}{subsection.3.5}%
+\contentsline {subsubsection}{\numberline {3.5.1}Data Integrity Validation}{6}{subsubsection.3.5.1}%
+\contentsline {subsubsection}{\numberline {3.5.2}Signal Representation and Conversion}{7}{subsubsection.3.5.2}%
+\contentsline {subsubsection}{\numberline {3.5.3}DC Offset Measurement}{7}{subsubsection.3.5.3}%
+\contentsline {subsubsection}{\numberline {3.5.4}Amplitude and Clipping Metrics}{7}{subsubsection.3.5.4}%
+\contentsline {subsubsection}{\numberline {3.5.5}Prepared Windows and Spectrograms}{7}{subsubsection.3.5.5}%
+\contentsline {subsection}{\numberline {3.6}Exploratory Data Analysis}{7}{subsection.3.6}%
+\contentsline {subsubsection}{\numberline {3.6.1}Time-Domain Analysis}{7}{subsubsection.3.6.1}%
+\contentsline {subsubsection}{\numberline {3.6.2}Frequency-Domain Analysis}{8}{subsubsection.3.6.2}%
+\contentsline {subsubsection}{\numberline {3.6.3}Prepared Data and Capture Splits}{8}{subsubsection.3.6.3}%
+\contentsline {subsubsection}{\numberline {3.6.4}Temporal Activity Analysis}{8}{subsubsection.3.6.4}%
+\contentsline {subsection}{\numberline {3.7}Dataset Validation and Quality Assurance}{8}{subsection.3.7}%
+\contentsline {subsubsection}{\numberline {3.7.1}Recording Integrity}{8}{subsubsection.3.7.1}%
+\contentsline {subsubsection}{\numberline {3.7.2}Metadata Consistency}{8}{subsubsection.3.7.2}%
+\contentsline {subsubsection}{\numberline {3.7.3}Processing Quality}{8}{subsubsection.3.7.3}%
+\contentsline {subsubsection}{\numberline {3.7.4}Limits on Source Comparison}{8}{subsubsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.8}Methodological Limitations and Assumptions}{8}{subsection.3.8}%
+\contentsline {section}{\numberline {4}EDA and Denoising Results}{9}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Collected Dataset}{9}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Prepared-Data Validation}{9}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}What the Spectral EDA Shows}{10}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Denoiser Demonstration}{12}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Interpretation}{12}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Conclusion}{13}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Future Work}{13}{subsection.5.1}%
